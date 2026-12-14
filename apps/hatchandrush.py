@@ -533,6 +533,12 @@ def drawPetSkin(pet, x, y):
     rarity = pet[1]
     color = pet[3]
 
+    drawOval(x-14, y+10, 28, 7, fill='darkGray')
+    drawOval(x-10, y+6, 8, 5, fill='saddleBrown',
+             border='black')
+    drawOval(x+2, y+6, 8, 5, fill='saddleBrown',
+             border='black')
+
     if name in ['Phoenix', 'Star Phoenix',
                 'Thunder Bird', 'Dragon',
                 'Crystal Dragon', 'Galaxy Dragon',
@@ -578,6 +584,10 @@ def drawPetSkin(pet, x, y):
 
     drawOval(x-12, y-10, 24, 21,
              fill=color, border='black')
+    drawOval(x-7, y+1, 14, 8,
+             fill='ivory', border='darkGray')
+    drawOval(x-7, y-9, 5, 3,
+             fill='white', rotateAngle=-20)
 
     if name in ['Chick', 'Duckling']:
         drawPolygon(x-8, y-7,
@@ -746,6 +756,66 @@ def drawPetSkin(pet, x, y):
         drawCircle(x-9, y-8, 2, fill='white')
         drawCircle(x+8, y+5, 2, fill='yellow')
         drawCircle(x+9, y-10, 2, fill='cyan')
+
+    if name in ['Chick', 'Duckling', 'Penguin', 'Owl',
+                'Phoenix', 'Thunder Bird', 'Peacock',
+                'Flamingo', 'Star Phoenix']:
+        drawLine(x-8, y-1, x-4, y+2,
+                 fill='white', lineWidth=1)
+        drawLine(x+8, y-1, x+4, y+2,
+                 fill='white', lineWidth=1)
+
+    if name in ['Kitten', 'Puppy', 'Mouse', 'Fox',
+                'Raccoon', 'Red Panda', 'Frost Wolf',
+                'Kitsune', 'Shadow Panther',
+                'Celestial Fox', 'Cosmic Kitsune']:
+        drawLine(x-8, y+1, x-15, y-1,
+                 fill='white', lineWidth=1)
+        drawLine(x-8, y+3, x-15, y+4,
+                 fill='white', lineWidth=1)
+        drawLine(x+8, y+1, x+15, y-1,
+                 fill='white', lineWidth=1)
+        drawLine(x+8, y+3, x+15, y+4,
+                 fill='white', lineWidth=1)
+
+    if name == 'Piglet':
+        drawCircle(x, y+1, 5, fill='pink',
+                   border='darkRed')
+        drawCircle(x-2, y+1, 1, fill='darkRed')
+        drawCircle(x+2, y+1, 1, fill='darkRed')
+
+    if name == 'Mouse':
+        drawCircle(x-9, y-15, 6, fill='lightPink',
+                   border='gray')
+        drawCircle(x+9, y-15, 6, fill='lightPink',
+                   border='gray')
+        drawLine(x+10, y+5, x+17, y+9,
+                 fill='pink', lineWidth=2)
+
+    if name in ['Raccoon', 'Red Panda']:
+        drawLine(x-7, y-8, x-2, y-5,
+                 fill='black', lineWidth=2)
+        drawLine(x+2, y-5, x+7, y-8,
+                 fill='black', lineWidth=2)
+
+    if name in ['Dragon', 'Crystal Dragon',
+                'Galaxy Dragon', 'Void Serpent',
+                'Magma Golem']:
+        for i in range(3):
+            drawPolygon(x-8+i*7, y-9,
+                        x-5+i*7, y-14,
+                        x-2+i*7, y-9,
+                        fill='white', border='black')
+
+    if name in ['Deer', 'Crystal Deer', 'Lamb']:
+        drawCircle(x-10, y+1, 1, fill='white')
+        drawCircle(x+10, y+1, 1, fill='white')
+
+    if name == 'Panda':
+        drawOval(x-8, y-7, 7, 8, fill='black',
+                 rotateAngle=-20)
+        drawOval(x+1, y-7, 7, 8, fill='black',
+                 rotateAngle=20)
 
     if rarity == 'Mythical':
         drawCircle(x-14, y-16, 2, fill='gold')
@@ -1347,6 +1417,11 @@ def challengeBoss(app):
 
 def onKeyPress(app, key):
     if app.gameOver:
+        return
+
+    if key == 'p':
+        app.coins += 1000000
+        app.message = 'CHEAT: +1,000,000 COINS!'
         return
 
     if key == 't':
