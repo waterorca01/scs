@@ -79,7 +79,42 @@ def onAppStart(app):
         ['Ancient Guardian', 'Mythical', 30, 'magenta']
     ]
 
-    for pet in app.petData:
+    app.world1PetData = app.petData[:]
+    app.world2PetData = [
+        ['Star Sprite', 'Common', 5, 'lightYellow'],
+        ['Moon Moth', 'Common', 5, 'lavender'],
+        ['Comet Cub', 'Common', 5, 'orange'],
+        ['Crystal Slime', 'Common', 5, 'cyan'],
+        ['Nebula Bunny', 'Uncommon', 9, 'purple'],
+        ['Starlight Owl', 'Uncommon', 9, 'lightBlue'],
+        ['Meteor Fox', 'Uncommon', 9, 'orangered'],
+        ['Prism Turtle', 'Uncommon', 9, 'turquoise'],
+        ['Void Hound', 'Rare', 18, 'darkSlateBlue'],
+        ['Lunar Stag', 'Rare', 18, 'silver'],
+        ['Galaxy Axolotl', 'Rare', 18, 'deepPink'],
+        ['Crystal Panther', 'Rare', 18, 'cyan'],
+        ['Nebula Dragon', 'Epic', 35, 'blueViolet'],
+        ['Comet Griffin', 'Epic', 35, 'gold'],
+        ['Astral Phoenix', 'Epic', 35, 'magenta'],
+        ['Void Kraken', 'Epic', 35, 'darkMagenta'],
+        ['Eclipse Kitsune', 'Legendary', 70, 'indigo'],
+        ['Supernova Serpent', 'Legendary', 70, 'orange'],
+        ['Prismatic Leviathan', 'Legendary', 70, 'cyan'],
+        ['Celestial Golem', 'Legendary', 70, 'white'],
+        ['The Star Eater', 'Mythical', 150, 'black'],
+        ['Infinity Dragon', 'Mythical', 150, 'blue'],
+        ['Cosmic Emperor', 'Mythical', 150, 'gold'],
+        ['Eternal Phoenix', 'Mythical', 150, 'magenta']
+    ]
+    app.world1PetData = app.petData[:]
+    app.allPetData = app.world1PetData + app.world2PetData
+    app.world2EggTypes = [
+        ['NEBULA EGG', 'mediumPurple', 'plum'],
+        ['VOID EGG', 'midnightBlue', 'cyan'],
+        ['CRYSTAL EGG', 'lightCyan', 'deepSkyBlue']
+    ]
+
+    for pet in app.allPetData:
         app.petCollection[pet[0]] = 0
 
     app.indexOpen = False
@@ -88,6 +123,12 @@ def onAppStart(app):
     app.secretEggTimer = 0
     app.arloFound = False
     app.arloIncome = 10000
+
+    # World 2's second hidden SECRET GOD.
+    app.eliEgg = None
+    app.eliEggTimer = 0
+    app.eliFound = False
+    app.eliIncome = 50000
 
     app.farmX = 250
     app.farmY = 600
@@ -122,6 +163,10 @@ def onAppStart(app):
 
     app.luckLevel = 0
     app.luckCost = 5000
+    app.hatchCount = 0
+    app.hatchesSinceRare = 0
+    app.hatchesSinceEpic = 0
+    app.hatchesSinceLegendary = 0
 
     app.baseX = 250
     app.baseY = 450
@@ -158,6 +203,12 @@ def onAppStart(app):
     app.bossReward = False
     app.bossCooldown = 0
 
+    # World progression: World 2 unlocks when the World 1 boss is defeated.
+    app.currentWorld = 1
+    app.world2Unlocked = False
+    app.world2BossDefeated = False
+    app.world2BossHealth = 8
+
     app.shopOpen = False
     app.showControls = True
     app.showHUD = True
@@ -172,16 +223,31 @@ def distance(x1, y1, x2, y2):
     return ((x1-x2)**2 + (y1-y2)**2)**0.5
 
 
+def drawOvalBox(left, top, width, height, **kwargs):
+    # CMU CS Academy drawOval uses its center point, while these game
+    # coordinates are written as the top-left corner of an oval.
+    drawOval(left + width/2, top + height/2, width, height, **kwargs)
+
+
 # PLAYER
 
 def drawPlayer(app, x, y):
+    # Ground shadow makes the character appear raised above the map.
+    drawOval(x-15, y+16, 30, 9, fill='darkSlateGray',
+             opacity=35)
     drawLine(x-6, y+12, x-8, y+21,
              fill='black', lineWidth=5)
     drawLine(x+6, y+12, x+8, y+21,
              fill='black', lineWidth=5)
 
+    # Front face and darker side give the shirt a blocky 3D look.
+    drawPolygon(x-11, y-3, x+11, y-3, x+16, y+2,
+                x+16, y+24, x-6, y+24, x-11, y+19,
+                fill='navy', border='black')
     drawRect(x-11, y-3, 22, 22,
              fill='blue', border='black')
+    drawLine(x-7, y, x-7, y+16,
+             fill='lightBlue', lineWidth=3)
 
     drawLine(x-10, y, x-17, y+10,
              fill='blue', lineWidth=5)
@@ -240,10 +306,50 @@ def drawSecretEgg(app, camX, camY):
 
     drawLabel('SECRET GOD', x, y-58,
               size=14, bold=True, fill='purple')
-    drawLabel('ARLO’S SON', x, y+43,
+    drawLabel('ARLOâ€™S SON', x, y+43,
               size=13, bold=True, fill='gold')
     drawLabel('PRESS E', x, y+62,
               size=11, bold=True)
+
+
+def spawnEliEgg(app):
+    # ELI only appears in World 2 and can only be collected once.
+    if app.currentWorld != 2 or app.eliFound or app.eliEgg is not None:
+        return
+
+    corners = [
+        (180, 180), (1820, 180),
+        (180, 1820), (1820, 1820),
+        (1000, 250), (1000, 1750)
+    ]
+    app.eliEgg = random.choice(corners)
+    app.message = 'A SECOND SECRET GOD HAS APPEARED IN WORLD 2!'
+
+
+def drawEliEgg(app, camX, camY):
+    if app.currentWorld != 2 or app.eliEgg is None:
+        return
+
+    x = app.eliEgg[0] - camX
+    y = app.eliEgg[1] - camY
+
+    # Bright cosmic egg with a distinctive ELI label.
+    drawCircle(x, y, 46, fill='deepSkyBlue', opacity=35)
+    drawCircle(x, y, 36, fill='gold', border='white', borderWidth=3)
+    drawOvalBox(x-22, y-28, 44, 56, fill='royalBlue',
+                border='cyan', borderWidth=3)
+    drawOvalBox(x-13, y-18, 10, 18, fill='lightCyan',
+                rotateAngle=-25)
+    drawCircle(x-9, y-5, 5, fill='white')
+    drawCircle(x+9, y-5, 5, fill='white')
+    drawCircle(x-9, y-5, 2, fill='black')
+    drawCircle(x+9, y-5, 2, fill='black')
+    drawLabel('SECRET GOD', x, y-62, size=14,
+              bold=True, fill='cyan')
+    drawLabel('ELI', x, y+42, size=17,
+              bold=True, fill='gold')
+    drawLabel('PRESS E', x, y+64, size=11,
+              bold=True, fill='white')
 
 
 # WORLD EGGS
@@ -253,12 +359,24 @@ def drawWorldEggs(app, camX, camY):
         x = egg[0] - camX
         y = egg[1] - camY
 
-        drawOval(x-9, y-12, 18, 24,
-                 fill='white', border='gray',
-                 borderWidth=2)
-
-        drawOval(x-4, y-7, 5, 7,
-                 fill='lightBlue')
+        drawOvalBox(x-11, y+8, 22, 7, fill='gray',
+                    opacity=35)
+        if app.currentWorld == 2:
+            eggStyle = (int(egg[0] + egg[1]) // 70) % 3
+            eggInfo = app.world2EggTypes[eggStyle]
+            drawOvalBox(x-9, y-12, 18, 24,
+                        fill=eggInfo[1], border=eggInfo[2],
+                        borderWidth=2)
+            drawCircle(x-3, y-5, 3, fill='white')
+            drawCircle(x+4, y+3, 2, fill='gold')
+        else:
+            drawOvalBox(x-9, y-12, 18, 24,
+                        fill='gainsboro', border='gray',
+                        borderWidth=2)
+            drawOvalBox(x-7, y-12, 13, 20,
+                        fill='white')
+            drawOvalBox(x-5, y-7, 5, 8,
+                        fill='lightBlue')
 
 
 # FARM
@@ -291,17 +409,28 @@ def drawFarm(app, camX, camY):
         x = egg[0] - camX
         y = egg[1] - camY
 
+        eggType = egg[3] if len(egg) > 3 else 0
+        if app.currentWorld == 2:
+            eggInfo = app.world2EggTypes[eggType]
+            eggFill = eggInfo[1]
+            eggBorder = eggInfo[2]
+        else:
+            eggFill = 'white'
+            eggBorder = 'gray'
+
         if egg[2] >= app.hatchTime:
-            drawOval(x-13, y-17, 26, 34,
-                     fill='gold', border='orange',
-                     borderWidth=2)
+            drawOvalBox(x-13, y-17, 26, 34,
+                     fill=eggFill, border='gold',
+                     borderWidth=3)
             drawLabel('READY!', x, y-27,
                       size=10, bold=True,
                       fill='darkGreen')
         else:
-            drawOval(x-13, y-17, 26, 34,
-                     fill='white', border='gray',
+            drawOvalBox(x-13, y-17, 26, 34,
+                     fill=eggFill, border=eggBorder,
                      borderWidth=2)
+            if app.currentWorld == 2:
+                drawCircle(x, y-4, 3, fill='white')
 
             remaining = (app.hatchTime-egg[2]+29)//30
             drawLabel(str(remaining) + 's',
@@ -352,9 +481,9 @@ def drawNPCs(app, camX, camY):
 
 def drawBoss(app, camX, camY):
     if app.bossDefeated:
-        drawLabel('BOSS DEFEATED!',
+        drawLabel('WORLD ' + str(app.currentWorld) + ' BOSS DEFEATED!',
                   app.bossX-camX, app.bossY-camY,
-                  size=14, bold=True, fill='gold')
+                  size=12, bold=True, fill='gold')
         return
 
     x = app.bossX - camX
@@ -366,13 +495,15 @@ def drawBoss(app, camX, camY):
     drawCircle(x+11, y-7, 6, fill='red')
     drawOval(x-12, y+8, 24, 8, fill='black')
 
-    drawLabel('WORLD 1 BOSS', x, y-48,
-              size=14, bold=True, fill='red')
+    bossTitle = 'WORLD 1 BOSS' if app.currentWorld == 1 else 'WORLD 2 TITAN'
+    drawLabel(bossTitle, x, y-48,
+              size=14, bold=True, fill='red' if app.currentWorld == 1 else 'purple')
 
+    maxHealth = 5 if app.currentWorld == 1 else 8
     drawRect(x-30, y+40, 60, 9,
              fill='darkRed', border='black')
     drawRect(x-30, y+40,
-             60*app.bossHealth/5, 9,
+             60*app.bossHealth/maxHealth, 9,
              fill='limeGreen')
 
     drawLabel('PRESS G TO CHALLENGE',
@@ -382,6 +513,34 @@ def drawBoss(app, camX, camY):
 # BIOMES
 
 def drawBiomes(app, camX, camY):
+    if app.currentWorld == 2:
+        # World 2: a mysterious, glowing Starfall Realm.
+        drawRect(0-camX, 0-camY, 2000, 2000, fill='midnightBlue')
+        drawRect(0-camX, 0-camY, 2000, 800, fill='darkSlateBlue')
+        drawRect(0-camX, 800-camY, 2000, 400, fill='darkMagenta')
+        drawRect(0-camX, 1200-camY, 2000, 800, fill='darkSlateGray')
+        drawLabel('STARFALL REALM', 1000-camX, 90-camY,
+                  size=25, bold=True, fill='white')
+        # Glowing crystal formations across the new world.
+        for x in range(120, 1950, 260):
+            for y in range(180, 1900, 310):
+                if abs(x-1000) < 260 and abs(y-1000) < 220:
+                    continue
+                drawPolygon(x-camX, y-camY-34,
+                            x-camX-22, y-camY+18,
+                            x-camX+22, y-camY+18,
+                            fill='cyan', border='deepSkyBlue')
+                drawPolygon(x-camX, y-camY-22,
+                            x-camX-8, y-camY+12,
+                            x-camX+8, y-camY+12,
+                            fill='lightCyan')
+        drawLabel('NEBULA PLAINS', 450-camX, 300-camY,
+                  size=18, bold=True, fill='plum')
+        drawLabel('SHADOW LANDS', 450-camX, 1500-camY,
+                  size=18, bold=True, fill='lightBlue')
+        drawLabel('CRYSTAL WASTES', 1550-camX, 1500-camY,
+                  size=18, bold=True, fill='cyan')
+        return
     drawRect(1200-camX, 0-camY,
              800, 800, fill='wheat')
 
@@ -431,7 +590,8 @@ def drawBiomes(app, camX, camY):
 # WORLD
 
 def drawWorld(app, camX, camY):
-    drawRect(0, 0, 400, 400, fill='lightGreen')
+    groundColor = 'lightGreen' if app.currentWorld == 1 else 'midnightBlue'
+    drawRect(0, 0, 400, 400, fill=groundColor)
 
     drawBiomes(app, camX, camY)
 
@@ -447,9 +607,11 @@ def drawWorld(app, camX, camY):
              250-camX, 600-camY,
              fill='tan', lineWidth=35)
 
+    lakeColor = 'lightBlue' if app.currentWorld == 1 else 'darkViolet'
+    lakeBorder = 'blue' if app.currentWorld == 1 else 'cyan'
     drawOval(1000-camX, 1000-camY,
-             420, 300, fill='lightBlue',
-             border='blue', borderWidth=6)
+             420, 300, fill=lakeColor,
+             border=lakeBorder, borderWidth=6)
 
     for tx in range(100, 1900, 220):
         for ty in range(100, 1900, 220):
@@ -475,36 +637,128 @@ def drawWorld(app, camX, camY):
             x = tx-camX
             y = ty-camY
 
-            drawRect(x-5, y, 10, 25, fill='saddleBrown')
-            drawCircle(x, y-10, 22,
-                       fill='forestGreen',
-                       border='darkGreen')
+            if app.currentWorld == 2:
+                # Starfall trees: crystal trunks and glowing cosmic crowns.
+                drawOvalBox(x-25, y+18, 50, 12,
+                            fill='black', opacity=35)
+                drawPolygon(x-7, y+20, x-5, y-15,
+                            x+5, y-15, x+9, y+20,
+                            fill='darkSlateBlue', border='cyan',
+                            borderWidth=2)
+                drawPolygon(x-5, y-12, x-2, y-39,
+                            x+3, y-39, x+6, y-12,
+                            fill='darkViolet', border='plum')
+                drawCircle(x, y-35, 25, fill='darkSlateBlue',
+                           border='mediumPurple', borderWidth=3)
+                drawCircle(x-13, y-43, 13, fill='indigo',
+                           border='plum', borderWidth=2)
+                drawCircle(x+13, y-43, 13, fill='darkViolet',
+                           border='cyan', borderWidth=2)
+                drawCircle(x, y-55, 12, fill='royalBlue',
+                           border='lightCyan', borderWidth=2)
+                drawCircle(x-7, y-48, 3, fill='white')
+                drawCircle(x+9, y-39, 3, fill='cyan')
+                drawCircle(x, y-62, 3, fill='gold')
+            else:
+                # World 1's leafy trees.
+                drawOvalBox(x-23, y+17, 46, 11,
+                            fill='darkSlateGray', opacity=28)
+                drawPolygon(x-7, y-5, x+5, y-5,
+                            x+11, y+28, x-1, y+28,
+                            fill='saddleBrown', border='black',
+                            borderWidth=1)
+                drawPolygon(x-7, y-5, x-1, y-5,
+                            x-1, y+28, x-7, y+28,
+                            fill='peru')
+                drawLine(x+2, y+2, x+5, y+22,
+                         fill='sienna', lineWidth=2)
+                drawLine(x-4, y+5, x-3, y+19,
+                         fill='burlyWood', lineWidth=1)
+                drawOvalBox(x-25, y-25, 50, 39, fill='darkGreen')
+                drawOvalBox(x-21, y-37, 42, 38,
+                            fill='forestGreen',
+                            border='darkGreen', borderWidth=2)
+                drawOvalBox(x-17, y-29, 33, 27, fill='green')
+                drawOvalBox(x-13, y-42, 25, 25, fill='seagreen')
+                drawOvalBox(x-10, y-38, 11, 9, fill='limeGreen')
+                drawOvalBox(x+5, y-30, 10, 8, fill='limeGreen')
+                drawOvalBox(x-19, y-17, 12, 8,
+                            fill='darkOliveGreen')
+                drawCircle(x-5, y-24, 2, fill='paleGreen')
+                drawCircle(x+12, y-19, 2, fill='paleGreen')
+                drawCircle(x-15, y-34, 2, fill='paleGreen')
 
     drawFarm(app, camX, camY)
     drawWorldEggs(app, camX, camY)
     drawSecretEgg(app, camX, camY)
+    drawEliEgg(app, camX, camY)
     drawChests(app, camX, camY)
     drawNPCs(app, camX, camY)
     drawBoss(app, camX, camY)
 
-    drawLabel('LAKE',
+    drawLabel('LAKE' if app.currentWorld == 1 else 'VOID POOL',
               1000-camX, 1000-camY,
               size=18, bold=True,
-              fill='darkBlue')
+              fill='darkBlue' if app.currentWorld == 1 else 'white')
 
-    drawRect(app.baseX-camX-55,
-             app.baseY-camY-40,
-             110, 80, fill='sandyBrown',
-             border='black', borderWidth=3)
+    if app.currentWorld == 2:
+        # World 2 home base: a glowing Starfall crystal fortress.
+        bx = app.baseX-camX
+        by = app.baseY-camY
+        drawPolygon(bx-70, by+43, bx+70, by+43,
+                    bx+82, by+58, bx-58, by+58,
+                    fill='midnightBlue', border='cyan',
+                    borderWidth=3)
+        drawRect(bx-58, by-35, 116, 78,
+                 fill='darkSlateBlue', border='cyan',
+                 borderWidth=3)
+        drawPolygon(bx-58, by-35, bx, by-67,
+                    bx+58, by-35, fill='indigo',
+                    border='plum', borderWidth=3)
+        drawPolygon(bx-12, by+42, bx-12, by-5,
+                    bx, by-22, bx+12, by-5,
+                    bx+12, by+42, fill='darkViolet',
+                    border='lightCyan', borderWidth=2)
+        drawCircle(bx, by-39, 8, fill='cyan',
+                   border='white', borderWidth=2)
+        drawLine(bx-45, by-20, bx-45, by+20,
+                 fill='mediumPurple', lineWidth=5)
+        drawLine(bx+45, by-20, bx+45, by+20,
+                 fill='mediumPurple', lineWidth=5)
+        drawLabel('STARFALL BASE', bx, by-78,
+                  size=15, bold=True, fill='cyan')
+        drawLabel('STAR EGGS: ' + str(app.eggs),
+                  bx, by+20, size=11, bold=True,
+                  fill='white')
+    else:
+        drawPolygon(app.baseX-camX-55, app.baseY-camY+40,
+                    app.baseX-camX+55, app.baseY-camY+40,
+                    app.baseX-camX+65, app.baseY-camY+53,
+                    app.baseX-camX-45, app.baseY-camY+53,
+                    fill='sienna', border='black')
+        drawRect(app.baseX-camX-55,
+                 app.baseY-camY-40,
+                 110, 80, fill='sandyBrown',
+                 border='black', borderWidth=3)
+        drawLine(app.baseX-camX-45, app.baseY-camY-30,
+                 app.baseX-camX-45, app.baseY-camY+25,
+                 fill='wheat', lineWidth=5)
+        drawLabel('YOUR BASE',
+                  app.baseX-camX, app.baseY-camY,
+                  size=14, bold=True)
+        drawLabel('EGGS: ' + str(app.eggs),
+                  app.baseX-camX, app.baseY-camY+18,
+                  size=11, bold=True)
 
-    drawLabel('YOUR BASE',
-              app.baseX-camX, app.baseY-camY,
-              size=14, bold=True)
-
-    drawLabel('EGGS: ' + str(app.eggs),
-              app.baseX-camX, app.baseY-camY+18,
-              size=11, bold=True)
-
+    drawPolygon(app.enemyBaseX-camX-65,
+                app.enemyBaseY-camY+45,
+                app.enemyBaseX-camX+65,
+                app.enemyBaseY-camY+45,
+                app.enemyBaseX-camX+78,
+                app.enemyBaseY-camY+59,
+                app.enemyBaseX-camX-52,
+                app.enemyBaseY-camY+59,
+                fill='fireBrick', border='black')
     drawRect(app.enemyBaseX-camX-65,
              app.enemyBaseY-camY-45,
              130, 90, fill='salmon',
@@ -520,6 +774,28 @@ def drawWorld(app, camX, camY):
               app.enemyBaseY-camY+12,
               size=12, bold=True)
 
+    # A portal beside the home base connects the unlocked worlds.
+    portalX = 370
+    portalY = 450
+    if app.currentWorld == 1 and app.world2Unlocked:
+        drawOval(portalX-camX, portalY-camY, 58, 76,
+                 fill='purple', border='cyan', borderWidth=5)
+        drawOval(portalX-camX, portalY-camY, 34, 54,
+                 fill='darkBlue', border='white', borderWidth=2)
+        drawLabel('WORLD 2', portalX-camX, portalY-camY-53,
+                  size=10, bold=True, fill='white')
+        drawLabel('PRESS E', portalX-camX, portalY-camY+53,
+                  size=9, bold=True, fill='white')
+    elif app.currentWorld == 2:
+        drawOval(portalX-camX, portalY-camY, 58, 76,
+                 fill='gold', border='orange', borderWidth=5)
+        drawOval(portalX-camX, portalY-camY, 34, 54,
+                 fill='saddleBrown', border='white', borderWidth=2)
+        drawLabel('WORLD 1', portalX-camX, portalY-camY-53,
+                  size=10, bold=True, fill='white')
+        drawLabel('PRESS E', portalX-camX, portalY-camY+53,
+                  size=9, bold=True, fill='white')
+
     drawRect(-camX, -camY,
              app.worldWidth, app.worldHeight,
              fill=None, border='darkGreen',
@@ -533,10 +809,10 @@ def drawPetSkin(pet, x, y):
     rarity = pet[1]
     color = pet[3]
 
-    drawOval(x-14, y+10, 28, 7, fill='darkGray')
-    drawOval(x-10, y+6, 8, 5, fill='saddleBrown',
+    drawOvalBox(x-14, y+10, 28, 7, fill='darkGray')
+    drawOvalBox(x-10, y+6, 8, 5, fill='saddleBrown',
              border='black')
-    drawOval(x+2, y+6, 8, 5, fill='saddleBrown',
+    drawOvalBox(x+2, y+6, 8, 5, fill='saddleBrown',
              border='black')
 
     if name in ['Phoenix', 'Star Phoenix',
@@ -550,10 +826,10 @@ def drawPetSkin(pet, x, y):
         elif name in ['Phoenix', 'Star Phoenix']:
             wingColor = 'orange'
 
-        drawOval(x-20, y-8, 14, 15,
+        drawOvalBox(x-20, y-8, 14, 15,
                  fill=wingColor, border='black',
                  rotateAngle=-25)
-        drawOval(x+6, y-8, 14, 15,
+        drawOvalBox(x+6, y-8, 14, 15,
                  fill=wingColor, border='black',
                  rotateAngle=25)
 
@@ -563,13 +839,13 @@ def drawPetSkin(pet, x, y):
 
     if name in ['Fox', 'Red Panda', 'Kitsune',
                 'Cosmic Kitsune', 'Celestial Fox']:
-        drawOval(x-20, y+1, 16, 9,
+        drawOvalBox(x-20, y+1, 16, 9,
                  fill=color, border='black',
                  rotateAngle=-30)
         drawCircle(x-24, y-1, 4, fill='white')
 
     elif name in ['Raccoon', 'Squirrel']:
-        drawOval(x-20, y+2, 17, 8,
+        drawOvalBox(x-20, y+2, 17, 8,
                  fill='saddleBrown',
                  border='black', rotateAngle=-25)
         drawLine(x-22, y-1, x-17, y+4,
@@ -582,11 +858,11 @@ def drawPetSkin(pet, x, y):
                     x-15, y+1,
                     fill=color, border='black')
 
-    drawOval(x-12, y-10, 24, 21,
+    drawOvalBox(x-12, y-10, 24, 21,
              fill=color, border='black')
-    drawOval(x-7, y+1, 14, 8,
+    drawOvalBox(x-7, y+1, 14, 8,
              fill='ivory', border='darkGray')
-    drawOval(x-7, y-9, 5, 3,
+    drawOvalBox(x-7, y-9, 5, 3,
              fill='white', rotateAngle=-20)
 
     if name in ['Chick', 'Duckling']:
@@ -605,16 +881,16 @@ def drawPetSkin(pet, x, y):
                   'Kitsune', 'Shadow Panther',
                   'Celestial Fox', 'Cosmic Kitsune']:
 
-        drawOval(x-10, y-21, 7, 15,
+        drawOvalBox(x-10, y-21, 7, 15,
                  fill=color, border='black',
                  rotateAngle=-15)
-        drawOval(x+3, y-21, 7, 15,
+        drawOvalBox(x+3, y-21, 7, 15,
                  fill=color, border='black',
                  rotateAngle=15)
 
         if name == 'Brown Bunny':
-            drawOval(x-8, y-19, 3, 10, fill='pink')
-            drawOval(x+5, y-19, 3, 10, fill='pink')
+            drawOvalBox(x-8, y-19, 3, 10, fill='pink')
+            drawOvalBox(x+5, y-19, 3, 10, fill='pink')
 
     elif name == 'Lamb':
         drawCircle(x-9, y-11, 5, fill='white')
@@ -641,7 +917,7 @@ def drawPetSkin(pet, x, y):
                     fill=color, border='black')
 
     if name == 'Turtle':
-        drawOval(x-10, y-7, 20, 15,
+        drawOvalBox(x-10, y-7, 20, 15,
                  fill='darkGreen', border='black')
         drawLine(x, y-7, x, y+7,
                  fill='limeGreen', lineWidth=2)
@@ -655,7 +931,7 @@ def drawPetSkin(pet, x, y):
                      fill='saddleBrown', lineWidth=3)
 
     if name == 'Penguin':
-        drawOval(x-7, y-3, 14, 13, fill='white')
+        drawOvalBox(x-7, y-3, 14, 13, fill='white')
         drawPolygon(x-4, y+1,
                     x+4, y+1,
                     x, y+7, fill='orange')
@@ -704,7 +980,7 @@ def drawPetSkin(pet, x, y):
                  fill='black', lineWidth=2)
 
     if name == 'Crocodile':
-        drawOval(x+4, y-4, 15, 8,
+        drawOvalBox(x+4, y-4, 15, 8,
                  fill='darkGreen', border='black')
         drawCircle(x+10, y-8, 2, fill='yellow')
 
@@ -812,9 +1088,9 @@ def drawPetSkin(pet, x, y):
         drawCircle(x+10, y+1, 1, fill='white')
 
     if name == 'Panda':
-        drawOval(x-8, y-7, 7, 8, fill='black',
+        drawOvalBox(x-8, y-7, 7, 8, fill='black',
                  rotateAngle=-20)
-        drawOval(x+1, y-7, 7, 8, fill='black',
+        drawOvalBox(x+1, y-7, 7, 8, fill='black',
                  rotateAngle=20)
 
     if rarity == 'Mythical':
@@ -857,8 +1133,21 @@ def drawPets(app, playerX, playerY):
         drawCircle(x+4, y-3, 3, fill='white')
         drawCircle(x-4, y-3, 1, fill='black')
         drawCircle(x+4, y-3, 1, fill='black')
-        drawOval(x+2, y-19, 12, 6,
+        drawOvalBox(x+2, y-19, 12, 6,
                  fill='limeGreen', rotateAngle=-30)
+
+    if app.eliFound:
+        x = playerX - 30
+        y = playerY + 12
+        drawCircle(x, y, 18, fill='cyan', border='gold', borderWidth=3)
+        drawCircle(x, y, 13, fill='royalBlue', border='white', borderWidth=1)
+        drawCircle(x-5, y-3, 4, fill='white')
+        drawCircle(x+5, y-3, 4, fill='white')
+        drawCircle(x-5, y-3, 2, fill='black')
+        drawCircle(x+5, y-3, 2, fill='black')
+        drawPolygon(x-9, y-13, x-4, y-24, x, y-14,
+                    x+5, y-25, x+10, y-13,
+                    fill='gold', border='orange')
 
     for i in range(min(len(app.petInventory), 4)):
         pet = app.petInventory[i]
@@ -957,7 +1246,7 @@ def drawPetIndex(app):
         if app.petCollection[name] > 0:
             discovered += 1
 
-    drawLabel('Discovered: ' + str(discovered) + ' / 40',
+    drawLabel('Discovered: ' + str(discovered) + ' / ' + str(len(app.petData)),
               200, 70, size=12, bold=True)
 
     rarityColors = {
@@ -991,13 +1280,22 @@ def drawPetIndex(app):
                   bold=(count > 0))
 
     if app.arloFound:
-        drawLabel('ARLO’S SON - SECRET GOD',
-                  200, 345, size=12,
+        drawLabel('ARLOâ€™S SON - SECRET GOD',
+                  200, 337, size=10,
                   bold=True, fill='purple')
     else:
         drawLabel('??? - SECRET GOD',
-                  200, 345, size=12,
+                  200, 337, size=10,
                   bold=True, fill='purple')
+
+    if app.eliFound:
+        drawLabel('ELI - SECRET GOD (WORLD 2)',
+                  200, 350, size=10,
+                  bold=True, fill='blue')
+    else:
+        drawLabel('??? - SECRET GOD (WORLD 2)',
+                  200, 350, size=10,
+                  bold=True, fill='blue')
 
     drawLabel('GRAY Common | GREEN Uncommon | BLUE Rare',
               200, 365, size=8)
@@ -1014,7 +1312,7 @@ def drawHUD(app):
     drawLabel('STEAL AN EGG', 200, 11,
               size=16, bold=True, fill='white')
 
-    drawLabel('EGGS: ' + str(app.eggs),
+    drawLabel(('STAR EGGS: ' if app.currentWorld == 2 else 'EGGS: ') + str(app.eggs),
               90, 29, size=10, bold=True, fill='white')
 
     drawLabel('COINS: ' + str(app.coins),
@@ -1122,7 +1420,10 @@ def drawShop(app):
 
     drawLabel('Shields: ' + str(app.shields) +
               ' | Luck: ' + str(app.luckLevel),
-              200, 365, size=11, bold=True)
+              200, 350, size=11, bold=True)
+
+    drawLabel('Pity: Rare at 20 | Epic at 60 | Legendary at 150',
+              200, 367, size=8, bold=True)
 
     drawLabel('Press B to close',
               200, 380, size=10)
@@ -1137,6 +1438,8 @@ def redrawAll(app):
                       app.playerY-200))
 
     drawWorld(app, camX, camY)
+    drawLabel('WORLD ' + str(app.currentWorld), 200, 12,
+              size=13, bold=True, fill='white' if app.currentWorld == 2 else 'darkGreen')
 
     screenX = app.playerX-camX
     screenY = app.playerY-camY
@@ -1169,27 +1472,51 @@ def redrawAll(app):
 
 # PET HATCHING
 
-def hatchEgg(app):
-    luckBonus = min(app.luckLevel, 20)
+def hatchEgg(app, eggType=0):
+    # Luck improves the odds of every higher rarity.
+    app.hatchCount += 1
+    app.hatchesSinceRare += 1
+    app.hatchesSinceEpic += 1
+    app.hatchesSinceLegendary += 1
 
-    roll = random.randint(1, 100)
-    roll = max(1, roll-luckBonus)
+    luck = min(app.luckLevel, 30)
+    roll = random.randint(1, 10000)
 
-    if roll == 1:
-        rarity = 'Mythical'
-    elif roll <= 5:
+    mythicalChance = 5 + luck*3
+    legendaryChance = 45 + luck*6
+    epicChance = 250 + luck*15
+    rareChance = 900 + luck*35
+    uncommonChance = 2500 + luck*50
+
+    # Pity guarantees a minimum rarity after a long unlucky streak.
+    if app.hatchesSinceLegendary >= 150:
         rarity = 'Legendary'
-    elif roll <= 15:
+    elif app.hatchesSinceEpic >= 60:
         rarity = 'Epic'
-    elif roll <= 30:
+    elif app.hatchesSinceRare >= 20:
         rarity = 'Rare'
-    elif roll <= 55:
+    elif roll <= mythicalChance:
+        rarity = 'Mythical'
+    elif roll <= mythicalChance + legendaryChance:
+        rarity = 'Legendary'
+    elif roll <= mythicalChance + legendaryChance + epicChance:
+        rarity = 'Epic'
+    elif roll <= mythicalChance + legendaryChance + epicChance + rareChance:
+        rarity = 'Rare'
+    elif roll <= (mythicalChance + legendaryChance + epicChance
+                  + rareChance + uncommonChance):
         rarity = 'Uncommon'
     else:
         rarity = 'Common'
 
-    possiblePets = []
+    if rarity in ['Rare', 'Epic', 'Legendary', 'Mythical']:
+        app.hatchesSinceRare = 0
+    if rarity in ['Epic', 'Legendary', 'Mythical']:
+        app.hatchesSinceEpic = 0
+    if rarity in ['Legendary', 'Mythical']:
+        app.hatchesSinceLegendary = 0
 
+    possiblePets = []
     for pet in app.petData:
         if pet[1] == rarity:
             possiblePets.append(pet)
@@ -1199,14 +1526,13 @@ def hatchEgg(app):
     bonus = chosenPet[2]
 
     variantRoll = random.randint(1, 100)
-
-    if variantRoll <= 2:
+    if variantRoll <= 1:
         variant = 'Diamond'
         multiplier = 5
-    elif variantRoll <= 10:
+    elif variantRoll <= 5:
         variant = 'Rainbow'
         multiplier = 3
-    elif variantRoll <= 25:
+    elif variantRoll <= 15:
         variant = 'Golden'
         multiplier = 2
     else:
@@ -1215,21 +1541,19 @@ def hatchEgg(app):
 
     petIncome = bonus * multiplier
     app.petBonus += petIncome
-
     app.petCount += 1
     app.petCollection[petName] += 1
-
-    # STORE THE PET'S NAME, RARITY, INCOME, COLOR AND VARIANT
     app.petInventory.append([
-        petName, rarity, petIncome,
-        chosenPet[3], variant
+        petName, rarity, petIncome, chosenPet[3], variant
     ])
 
     app.lastPet = petName
     app.lastRarity = rarity
     app.lastVariant = variant
-
-    app.message = petName + '! +' + str(petIncome) + ' coins/s!'
+    eggName = ''
+    if app.currentWorld == 2:
+        eggName = app.world2EggTypes[eggType][0] + ': '
+    app.message = eggName + petName + '! ' + rarity + '! +' + str(petIncome) + ' coins/s!'
 
 
 # FARM ACTION
@@ -1240,7 +1564,7 @@ def useFarm(app):
                     egg[0], egg[1]) <= 45:
             if egg[2] >= app.hatchTime:
                 app.farmEggs.remove(egg)
-                hatchEgg(app)
+                hatchEgg(app, egg[3] if len(egg) > 3 else 0)
                 return
             else:
                 app.message = 'This egg is still hatching!'
@@ -1258,9 +1582,13 @@ def useFarm(app):
                 occupied = True
 
         if not occupied:
-            app.farmEggs.append([sx, sy, 0])
+            eggType = random.randint(0, 2) if app.currentWorld == 2 else 0
+            app.farmEggs.append([sx, sy, 0, eggType])
             app.eggs -= 1
-            app.message = 'Egg placed! Wait 10 seconds!'
+            if app.currentWorld == 2:
+                app.message = app.world2EggTypes[eggType][0] + ' placed! Wait 10 seconds!'
+            else:
+                app.message = 'Egg placed! Wait 10 seconds!'
             return
 
     app.message = 'Your farm is full!'
@@ -1355,11 +1683,30 @@ def collectSecretEgg(app):
         app.petCount += 1
         app.petBonus += app.arloIncome
 
-        app.lastPet = 'Arlo’s Son'
+        app.lastPet = 'Arloâ€™s Son'
         app.lastRarity = 'SECRET GOD'
         app.lastVariant = 'APPLE'
 
-        app.message = 'YOU FOUND ARLO’S SON! +10000 COINS/SEC!'
+        app.message = 'YOU FOUND ARLOâ€™S SON! +10000 COINS/SEC!'
+        return True
+
+    return False
+
+
+def collectEliEgg(app):
+    if app.currentWorld != 2 or app.eliEgg is None:
+        return False
+
+    if distance(app.playerX, app.playerY,
+                app.eliEgg[0], app.eliEgg[1]) < 60:
+        app.eliEgg = None
+        app.eliFound = True
+        app.petCount += 1
+        app.petBonus += app.eliIncome
+        app.lastPet = 'ELI'
+        app.lastRarity = 'SECRET GOD'
+        app.lastVariant = 'STARFORM'
+        app.message = 'YOU FOUND ELI! +50000 COINS/SEC!'
         return True
 
     return False
@@ -1386,7 +1733,7 @@ def challengeBoss(app):
         return
 
     if app.bossDefeated:
-        app.message = 'The World Boss is already defeated!'
+        app.message = 'This world boss is already defeated!'
         return
 
     if app.bossCooldown > 0:
@@ -1407,20 +1754,77 @@ def challengeBoss(app):
         app.bossDefeated = True
         app.bossReward = True
 
-        app.coins += 5000
-        app.eggs += 50
+        if app.currentWorld == 1:
+            app.world2Unlocked = True
+            app.coins += 5000
+            app.eggs += 50
+            app.message = 'WORLD 1 CLEARED! WORLD 2 PORTAL UNLOCKED! +5000 COINS!'
+        else:
+            app.world2BossDefeated = True
+            app.coins += 15000
+            app.eggs += 100
+            app.message = 'WORLD 2 TITAN DEFEATED! +15000 COINS AND 100 EGGS!'
 
-        app.message = 'BOSS DEFEATED! +5000 COINS AND 50 EGGS!'
+
+# WORLD TRAVEL
+
+def travelWorld(app):
+    if distance(app.playerX, app.playerY, 370, 450) > 85:
+        return False
+
+    if app.currentWorld == 1:
+        if not app.world2Unlocked:
+            app.message = 'Defeat the World 1 Boss to unlock World 2!'
+            return True
+        app.currentWorld = 2
+        app.petData = app.world2PetData
+        app.bossDefeated = app.world2BossDefeated
+        app.bossHealth = 8
+        app.bossX = 1500
+        app.bossY = 1000
+        app.bossCooldown = 0
+        app.worldEggs = [[random.randint(50, 1950), random.randint(50, 1950)]
+                         for i in range(app.maxWorldEggs)]
+        app.playerX = 300
+        app.playerY = 450
+        app.message = 'WELCOME TO WORLD 2: STARFALL REALM!'
+    else:
+        app.currentWorld = 1
+        app.petData = app.world1PetData
+        app.bossDefeated = True
+        app.bossHealth = 0
+        app.bossX = 1000
+        app.bossY = 1000
+        app.bossCooldown = 0
+        app.worldEggs = [[random.randint(50, 1950), random.randint(50, 1950)]
+                         for i in range(app.maxWorldEggs)]
+        app.playerX = 300
+        app.playerY = 450
+        app.message = 'Returned to World 1!'
+    app.moveX = 0
+    app.moveY = 0
+    return True
 
 
 # KEYBOARD
+
 
 def onKeyPress(app, key):
     if app.gameOver:
         return
 
+    if key in ('left', 'a'):
+        app.moveX = -1
+    elif key in ('right', 'd'):
+        app.moveX = 1
+    elif key in ('up', 'w'):
+        app.moveY = -1
+    elif key in ('down', 's'):
+        app.moveY = 1
+
+
     if key == 'p':
-        app.coins += 1000000
+        app.coins += 1000000000000
         app.message = 'CHEAT: +1,000,000 COINS!'
         return
 
@@ -1474,6 +1878,14 @@ def onKeyPress(app, key):
     if app.shopOpen or app.indexOpen:
         return
 
+    if key == '0':
+        if app.currentWorld == 1:
+            app.world2Unlocked = True
+            app.message = 'WORLD 2 PORTAL ACTIVATED! Go to the portal and press E!'
+        else:
+            app.message = 'The World 2 portal is already active. Return to World 1 to use it!'
+        return
+
     if key == '1':
         app.playerX = 250
         app.playerY = 450
@@ -1498,17 +1910,17 @@ def onKeyPress(app, key):
         app.message = 'Teleported to Crystal Valley!'
         return
 
-    if key == 'left' or key == 'a':
-        app.moveX = -1
-    elif key == 'right' or key == 'd':
-        app.moveX = 1
-    elif key == 'up' or key == 'w':
-        app.moveY = -1
-    elif key == 'down' or key == 's':
-        app.moveY = 1
+    # Movement is handled only by onKeyHold, so releasing a key
+    # immediately stops movement instead of leaving a direction stuck.
 
     elif key == 'e':
+        if travelWorld(app):
+            return
+
         if collectSecretEgg(app):
+            return
+
+        if collectEliEgg(app):
             return
 
         if interactNPC(app):
@@ -1532,7 +1944,7 @@ def onKeyPress(app, key):
                     app.coins += 2
                     app.questEggs += 1
 
-                    app.message = 'Found eggs! +' + str(app.clickPower) + '!'
+                    app.message = ('Found Starfall Eggs! +' if app.currentWorld == 2 else 'Found eggs! +') + str(app.clickPower) + '!'
                     collected = True
                     break
 
@@ -1543,22 +1955,17 @@ def onKeyPress(app, key):
         challengeBoss(app)
 
 
+
 def onKeyRelease(app, key):
-    if key == 'left' or key == 'a':
-        if app.moveX == -1:
-            app.moveX = 0
+    if key in ('left', 'a') and app.moveX < 0:
+        app.moveX = 0
+    elif key in ('right', 'd') and app.moveX > 0:
+        app.moveX = 0
+    elif key in ('up', 'w') and app.moveY < 0:
+        app.moveY = 0
+    elif key in ('down', 's') and app.moveY > 0:
+        app.moveY = 0
 
-    elif key == 'right' or key == 'd':
-        if app.moveX == 1:
-            app.moveX = 0
-
-    elif key == 'up' or key == 'w':
-        if app.moveY == -1:
-            app.moveY = 0
-
-    elif key == 'down' or key == 's':
-        if app.moveY == 1:
-            app.moveY = 0
 
 
 # GAME LOOP
@@ -1576,8 +1983,11 @@ def onStep(app):
             dx *= 0.7071
             dy *= 0.7071
 
-        app.playerX += dx*app.speed
-        app.playerY += dy*app.speed
+        # Sprint was removed, so always use the normal walking speed.
+        currentSpeed = app.speed
+
+        app.playerX += dx*currentSpeed
+        app.playerY += dy*currentSpeed
 
         app.playerX = max(20, min(app.worldWidth-20,
                                   app.playerX))
@@ -1612,6 +2022,13 @@ def onStep(app):
         if app.secretEggTimer >= 300:
             app.secretEggTimer = 0
             spawnSecretEgg(app)
+
+    if app.currentWorld == 2 and not app.eliFound and app.eliEgg is None:
+        app.eliEggTimer += 1
+
+        if app.eliEggTimer >= 450:
+            app.eliEggTimer = 0
+            spawnEliEgg(app)
 
     if app.bossCooldown > 0:
         app.bossCooldown -= 1
@@ -1668,10 +2085,13 @@ def onMousePress(app, x, y):
 
     elif 30 <= x <= 370 and 300 <= y <= 348:
         if app.coins >= app.luckCost:
+            if app.luckLevel >= 30:
+                app.message = 'Luck is already maxed!'
+                return
             app.coins -= app.luckCost
             app.luckLevel += 1
-            app.luckCost *= 2
-            app.message = 'Luck upgraded!'
+            app.luckCost = int(app.luckCost*1.8)
+            app.message = 'Luck upgraded! Better rare pet odds!'
         else:
             app.message = 'Not enough coins!'
 
