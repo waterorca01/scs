@@ -285,85 +285,79 @@ def drawOvalBox(left, top, width, height, **kwargs):
 
 # PLAYER
 
+
 def drawPlayer(app, x, y):
-    # Ground shadow makes the character appear raised above the map.
-    drawOval(x-15, y+16, 30, 9, fill='darkSlateGray',
-             opacity=35)
-    drawLine(x-6, y+12, x-8, y+21,
-             fill='black', lineWidth=5)
-    drawLine(x+6, y+12, x+8, y+21,
-             fill='black', lineWidth=5)
+    # Polished block-style adventurer with layered shading.
+    drawOval(x, y+17, 38, 12, fill='black', opacity=28)
+    drawOval(x, y+14, 27, 7, fill='darkSlateGray', opacity=45)
 
-    # Front face and darker side give the shirt a blocky 3D look.
-    drawPolygon(x-11, y-3, x+11, y-3, x+16, y+2,
-                x+16, y+24, x-6, y+24, x-11, y+19,
-                fill='navy', border='black')
-    drawRect(x-11, y-3, 22, 22,
-             fill='blue', border='black')
-    drawLine(x-7, y, x-7, y+16,
-             fill='lightBlue', lineWidth=3)
+    # Backpack and arms.
+    drawRect(x-15, y-2, 8, 19, fill='saddleBrown',
+             border='black', borderWidth=1)
+    drawRect(x-18, y+1, 7, 13, fill='peru')
+    drawLine(x-10, y+1, x-18, y+13, fill='royalBlue', lineWidth=7)
+    drawLine(x+10, y+1, x+18, y+13, fill='royalBlue', lineWidth=7)
+    drawCircle(x-18, y+14, 4, fill='peachPuff')
+    drawCircle(x+18, y+14, 4, fill='peachPuff')
 
-    drawLine(x-10, y, x-17, y+10,
-             fill='blue', lineWidth=5)
-    drawLine(x+10, y, x+17, y+10,
-             fill='blue', lineWidth=5)
+    # Legs and boots.
+    drawLine(x-6, y+13, x-7, y+25, fill='navy', lineWidth=7)
+    drawLine(x+6, y+13, x+7, y+25, fill='navy', lineWidth=7)
+    drawOval(x-8, y+26, 13, 6, fill='darkSlateGray')
+    drawOval(x+8, y+26, 13, 6, fill='darkSlateGray')
 
-    drawCircle(x, y-14, 11,
-               fill='peachPuff', border='black')
+    # Jacket with highlights.
+    drawPolygon(x-12, y-5, x+12, y-5, x+15, y+15,
+                x-15, y+15, fill='royalBlue',
+                border='midnightBlue', borderWidth=2)
+    drawPolygon(x-12, y-5, x-5, y-5, x-5, y+14,
+                x-15, y+14, fill='blue')
+    drawLine(x, y-3, x, y+13, fill='lightBlue', lineWidth=2)
+    drawCircle(x, y+2, 2, fill='gold')
+    drawCircle(x, y+9, 2, fill='gold')
 
-    drawCircle(x-4, y-15, 2, fill='black')
-    drawCircle(x+4, y-15, 2, fill='black')
+    # Head, hair and face.
+    drawCircle(x, y-17, 12, fill='peachPuff',
+               border='saddleBrown', borderWidth=1)
+    drawOval(x, y-26, 23, 10, fill='saddleBrown')
+    drawOval(x-8, y-22, 8, 12, fill='saddleBrown')
+    drawCircle(x-4, y-17, 1.8, fill='black')
+    drawCircle(x+4, y-17, 1.8, fill='black')
+    drawLine(x-3, y-11, x+3, y-11, fill='darkRed', lineWidth=1)
 
-    # Cosmetic hat is drawn above the character's head.
+    # Equipped cosmetic.
     hat = app.equippedHat
     if hat == 'Santa Hat':
-        drawPolygon(x-12, y-22, x+12, y-22,
-                    x+7, y-42, x-5, y-42,
-                    fill='crimson', border='darkRed')
-        drawCircle(x, y-42, 5, fill='white')
-        drawOval(x, y-22, 28, 7, fill='white',
-                 border='lightGray')
+        drawOval(x, y-27, 27, 7, fill='white', border='lightGray')
+        drawPolygon(x-11, y-27, x+11, y-27, x+5, y-48,
+                    x-7, y-43, fill='crimson', border='darkRed')
+        drawCircle(x-7, y-43, 4, fill='white')
+        drawCircle(x+5, y-48, 5, fill='white')
     elif hat == 'Elf Hat':
-        drawPolygon(x-12, y-22, x+12, y-22,
-                    x+3, y-48, x-8, y-37,
-                    fill='forestGreen', border='darkGreen')
-        drawCircle(x+3, y-48, 4, fill='gold')
+        drawPolygon(x-12, y-25, x+12, y-25, x+4, y-48,
+                    x-8, y-39, fill='forestGreen', border='darkGreen')
+        drawCircle(x+4, y-48, 4, fill='gold')
     elif hat == 'Reindeer Antlers':
-        drawLine(x-7, y-24, x-13, y-39,
-                 fill='saddleBrown', lineWidth=4)
-        drawLine(x-13, y-39, x-19, y-44,
-                 fill='saddleBrown', lineWidth=3)
-        drawLine(x-13, y-39, x-10, y-48,
-                 fill='saddleBrown', lineWidth=3)
-        drawLine(x+7, y-24, x+13, y-39,
-                 fill='saddleBrown', lineWidth=4)
-        drawLine(x+13, y-39, x+19, y-44,
-                 fill='saddleBrown', lineWidth=3)
-        drawLine(x+13, y-39, x+10, y-48,
-                 fill='saddleBrown', lineWidth=3)
+        for side in [-1, 1]:
+            drawLine(x+side*7, y-24, x+side*12, y-39,
+                     fill='saddleBrown', lineWidth=4)
+            drawLine(x+side*12, y-39, x+side*19, y-44,
+                     fill='saddleBrown', lineWidth=3)
+            drawLine(x+side*12, y-39, x+side*10, y-48,
+                     fill='saddleBrown', lineWidth=3)
         drawCircle(x, y-26, 5, fill='crimson')
     elif hat == 'Snowman Hat':
-        drawRect(x-12, y-37, 24, 15, fill='black')
-        drawRect(x-16, y-23, 32, 5, fill='black')
-        drawRect(x-12, y-30, 24, 4, fill='crimson')
-    elif hat == 'Golden Crown':
-        drawPolygon(x-14, y-23, x-12, y-39,
-                    x-4, y-30, x, y-43,
-                    x+5, y-30, x+13, y-39,
-                    x+14, y-23, fill='gold',
-                    border='darkOrange')
-    elif hat == 'Frost Crown':
-        drawPolygon(x-14, y-23, x-12, y-39,
-                    x-4, y-30, x, y-45,
-                    x+5, y-30, x+13, y-39,
-                    x+14, y-23, fill='cyan',
-                    border='blue')
+        drawRect(x-12, y-42, 24, 16, fill='black')
+        drawRect(x-17, y-28, 34, 5, fill='black')
+        drawRect(x-12, y-33, 24, 4, fill='crimson')
+    elif hat in ['Golden Crown', 'Frost Crown']:
+        crownColor = 'gold' if hat == 'Golden Crown' else 'cyan'
+        drawPolygon(x-14, y-26, x-12, y-40, x-4, y-31,
+                    x, y-46, x+5, y-31, x+13, y-40,
+                    x+14, y-26, fill=crownColor,
+                    border='darkOrange' if hat == 'Golden Crown' else 'blue')
+    drawLabel('PLAYER', x, y+36, size=9, bold=True, fill='white')
 
-    drawLabel('PLAYER', x, y+28,
-              size=10, bold=True)
-
-
-# SECRET PET
 
 def spawnSecretEgg(app):
     if app.arloFound or app.secretEgg is not None:
@@ -481,514 +475,470 @@ def drawWorldEggs(app, camX, camY):
 
 # FARM
 
+
 def drawFarm(app, camX, camY):
-    fx = app.farmX - camX
-    fy = app.farmY - camY
-
-    drawRect(fx-110, fy-95, 220, 190,
-             fill='peru', border='saddleBrown',
-             borderWidth=5)
-
-    drawRect(fx-105, fy-90, 210, 180,
-             fill=None, border='saddleBrown',
-             borderWidth=4)
-
-    drawLabel('YOUR EGG FARM', fx, fy-112,
-              size=17, bold=True, fill='darkGreen')
-
-    drawLabel('PRESS E TO PLACE / HATCH',
-              fx, fy+108, size=11,
-              bold=True, fill='darkGreen')
-
+    fx, fy = app.farmX-camX, app.farmY-camY
+    drawOval(fx, fy+83, 240, 35, fill='black', opacity=25)
+    drawRect(fx-112, fy-82, 224, 164, fill='sienna',
+             border='saddleBrown', borderWidth=5)
+    drawRect(fx-103, fy-73, 206, 146, fill='burlyWood',
+             border='peru', borderWidth=3)
+    # Wooden plank floor.
+    for yy in [-48, -12, 24, 60]:
+        drawLine(fx-98, fy+yy, fx+98, fy+yy,
+                 fill='peru', lineWidth=2)
+    for xx in [-65, 0, 65]:
+        drawLine(fx+xx, fy-68, fx+xx, fy+68,
+                 fill='peru', lineWidth=1)
+    drawRect(fx-116, fy-94, 232, 18, fill='darkGreen',
+             border='black', borderWidth=2)
+    drawLabel('EGG FARM', fx, fy-85, size=13,
+              bold=True, fill='white')
+    drawLabel('E  PLACE / HATCH', fx, fy+99,
+              size=10, bold=True, fill='darkGreen')
     for sx, sy in app.farmSlots:
-        drawCircle(sx-camX, sy-camY, 17,
-                   fill='burlyWood',
-                   border='saddleBrown')
-
+        x, y = sx-camX, sy-camY
+        drawOval(x, y+8, 38, 13, fill='black', opacity=20)
+        drawOval(x, y, 32, 25, fill='darkOliveGreen',
+                 border='saddleBrown', borderWidth=2)
+        drawOval(x, y-3, 23, 16, fill='peru')
     for egg in app.farmEggs:
-        x = egg[0] - camX
-        y = egg[1] - camY
-
+        x, y = egg[0]-camX, egg[1]-camY
         eggType = egg[3] if len(egg) > 3 else 0
-        if app.currentWorld in (2, 3):
-            eggInfo = (app.world2EggTypes if app.currentWorld == 2
-                       else app.world3EggTypes)[eggType]
-            eggFill = eggInfo[1]
-            eggBorder = eggInfo[2]
+        if app.currentWorld == 2:
+            info = app.world2EggTypes[eggType]
+        elif app.currentWorld == 3:
+            info = app.world3EggTypes[eggType]
         else:
-            eggFill = 'white'
-            eggBorder = 'gray'
-
+            info = ['EGG', 'white', 'gray']
+        drawOval(x, y+10, 34, 10, fill='black', opacity=25)
+        drawOval(x, y, 24, 32, fill=info[1],
+                 border='gold' if egg[2] >= app.hatchTime else info[2],
+                 borderWidth=3 if egg[2] >= app.hatchTime else 2)
+        drawOval(x-5, y-7, 6, 12, fill='white', opacity=75)
+        drawCircle(x+5, y+4, 2, fill='white')
         if egg[2] >= app.hatchTime:
-            drawOvalBox(x-13, y-17, 26, 34,
-                     fill=eggFill, border='gold',
-                     borderWidth=3)
-            drawLabel('READY!', x, y-27,
-                      size=10, bold=True,
-                      fill='darkGreen')
+            drawCircle(x, y-24, 4, fill='gold')
+            drawLabel('READY!', x, y-35, size=9,
+                      bold=True, fill='darkGreen')
         else:
-            drawOvalBox(x-13, y-17, 26, 34,
-                     fill=eggFill, border=eggBorder,
-                     borderWidth=2)
-            if app.currentWorld == 2:
-                drawCircle(x, y-4, 3, fill='white')
-
             remaining = (app.hatchTime-egg[2]+29)//30
-            drawLabel(str(remaining) + 's',
-                      x, y-27, size=11,
-                      bold=True)
+            drawLabel(str(remaining)+'s', x, y-25,
+                      size=9, bold=True, fill='white')
 
 
-# TREASURE CHESTS
 
 def drawChests(app, camX, camY):
     for chest in app.chests:
-        x = chest[0] - camX
-        y = chest[1] - camY
-
+        x, y = chest[0]-camX, chest[1]-camY
+        drawOval(x, y+13, 38, 10, fill='black', opacity=25)
         if chest[2]:
-            drawRect(x-14, y-8, 28, 17,
-                     fill='gray', border='black')
-            drawLabel('EMPTY', x, y-18,
-                      size=8, bold=True)
+            drawRect(x-15, y-8, 30, 18, fill='gray',
+                     border='darkSlateGray', borderWidth=2)
+            drawLabel('EMPTY', x, y-22, size=7, bold=True)
         else:
-            drawRect(x-15, y-10, 30, 20,
-                     fill='saddleBrown',
+            drawCircle(x, y-4, 23, fill='gold', opacity=18)
+            drawRect(x-17, y-10, 34, 21, fill='saddleBrown',
                      border='black', borderWidth=2)
-            drawRect(x-15, y-13, 30, 8,
-                     fill='gold', border='black')
-            drawRect(x-3, y-10, 6, 10,
-                     fill='yellow', border='black')
-            drawLabel('CHEST', x, y-24,
-                      size=9, bold=True, fill='gold')
+            drawRect(x-19, y-14, 38, 10, fill='peru',
+                     border='black', borderWidth=2)
+            drawRect(x-17, y-4, 34, 5, fill='gold')
+            drawRect(x-3, y-12, 6, 18, fill='gold',
+                     border='darkGoldenrod')
+            drawCircle(x, y-3, 3, fill='white')
+            drawLabel('CHEST', x, y-27, size=8,
+                      bold=True, fill='gold')
 
 
-# NPCS AND BOSS
 
 def drawNPCs(app, camX, camY):
+    npcColors = {'FARMER':'forestGreen', 'EXPLORER':'royalBlue',
+                 'GUARDIAN':'darkViolet'}
     for npc in app.npcs:
-        x = npc[0] - camX
-        y = npc[1] - camY
+        x, y = npc[0]-camX, npc[1]-camY
+        drawOval(x, y+19, 32, 9, fill='black', opacity=25)
+        drawLine(x-7, y+8, x-9, y+22, fill='saddleBrown', lineWidth=5)
+        drawLine(x+7, y+8, x+9, y+22, fill='saddleBrown', lineWidth=5)
+        drawPolygon(x-10, y-5, x+10, y-5, x+13, y+12,
+                    x-13, y+12, fill=npcColors.get(npc[2], 'gray'),
+                    border='black', borderWidth=1)
+        drawCircle(x, y-17, 10, fill='peachPuff', border='sienna')
+        drawOval(x, y-25, 21, 7, fill='saddleBrown')
+        drawCircle(x-3, y-17, 1.5, fill='black')
+        drawCircle(x+3, y-17, 1.5, fill='black')
+        drawRect(x-24, y-45, 48, 13, fill='white',
+                 border='gray', borderWidth=1)
+        drawLabel(npc[2], x, y-38, size=7, bold=True,
+                  fill='darkSlateGray')
+        drawLabel('E', x, y+31, size=9, bold=True, fill='gold')
 
-        drawCircle(x, y-12, 11,
-                   fill='peachPuff', border='black')
-        drawRect(x-9, y-2, 18, 22,
-                 fill='darkOrange', border='black')
-        drawLabel(npc[2], x, y-35,
-                  size=10, bold=True, fill='black')
-        drawLabel('E', x, y+29,
-                  size=10, bold=True)
 
 
 def drawBoss(app, camX, camY):
+    x, y = app.bossX-camX, app.bossY-camY
     if app.bossDefeated:
-        drawLabel(('SANTA GUARDIAN DEFEATED!' if app.currentWorld == 3 else 'WORLD ' + str(app.currentWorld) + ' BOSS DEFEATED!'),
-                  app.bossX-camX, app.bossY-camY,
-                  size=12, bold=True, fill='gold')
+        drawCircle(x, y, 30, fill='gold', opacity=18)
+        drawLabel('BOSS DEFEATED!', x, y-48, size=12,
+                  bold=True, fill='gold')
         return
-
-    x = app.bossX - camX
-    y = app.bossY - camY
-
+    drawCircle(x, y, 54, fill='red' if app.currentWorld == 1 else
+               ('purple' if app.currentWorld == 2 else 'cyan'), opacity=18)
+    drawOval(x, y+25, 90, 22, fill='black', opacity=30)
     if app.currentWorld == 3:
-        drawCircle(x, y, 39, fill='white',
+        # Snow guardian with crown, scarf and icy armor.
+        drawPolygon(x-37, y+18, x-30, y-25, x-18, y-39,
+                    x, y-30, x+18, y-39, x+30, y-25,
+                    x+37, y+18, fill='aliceBlue',
+                    border='lightBlue', borderWidth=4)
+        drawCircle(x, y-18, 27, fill='white',
                    border='lightBlue', borderWidth=4)
-        drawCircle(x-12, y-8, 6, fill='black')
-        drawCircle(x+12, y-8, 6, fill='black')
-        drawLine(x-10, y+8, x+10, y+8,
-                 fill='crimson', lineWidth=4)
-        drawPolygon(x-25, y-25, x-18, y-43,
-                    x-8, y-27, x, y-47,
-                    x+8, y-27, x+20, y-43,
-                    x+25, y-25, fill='crimson', border='gold')
+        drawPolygon(x-23, y-35, x-17, y-53, x-6, y-39,
+                    x, y-58, x+8, y-39, x+19, y-53,
+                    x+24, y-34, fill='crimson', border='gold')
+        drawCircle(x-9, y-19, 5, fill='black')
+        drawCircle(x+9, y-19, 5, fill='black')
+        drawLine(x-11, y-3, x+11, y-3, fill='crimson', lineWidth=5)
         bossTitle = 'SANTA GUARDIAN'
+        health = app.world3BossHealth
+    elif app.currentWorld == 2:
+        drawCircle(x, y, 36, fill='darkSlateBlue',
+                   border='cyan', borderWidth=5)
+        drawPolygon(x-27, y-20, x-47, y-48, x-12, y-33,
+                    x, y-57, x+14, y-32, x+45, y-48,
+                    x+27, y-15, fill='mediumPurple', border='cyan')
+        drawCircle(x-12, y-5, 7, fill='cyan')
+        drawCircle(x+12, y-5, 7, fill='cyan')
+        drawCircle(x-12, y-5, 3, fill='white')
+        drawCircle(x+12, y-5, 3, fill='white')
+        bossTitle = 'WORLD 2 TITAN'
+        health = 8
     else:
-        drawCircle(x, y, 32, fill='purple',
-                   border='black', borderWidth=3)
-        drawCircle(x-11, y-7, 6, fill='red')
-        drawCircle(x+11, y-7, 6, fill='red')
-        drawOval(x-12, y+8, 24, 8, fill='black')
-        bossTitle = 'WORLD 1 BOSS' if app.currentWorld == 1 else 'WORLD 2 TITAN'
-    drawLabel(bossTitle, x, y-48,
-              size=14, bold=True, fill='red' if app.currentWorld == 1 else 'purple')
-
-    maxHealth = 5 if app.currentWorld == 1 else (8 if app.currentWorld == 2 else 12)
-    drawRect(x-30, y+40, 60, 9,
-             fill='darkRed', border='black')
-    drawRect(x-30, y+40,
-             60*app.bossHealth/maxHealth, 9,
+        drawCircle(x, y, 35, fill='purple',
+                   border='darkMagenta', borderWidth=5)
+        drawPolygon(x-27, y-20, x-39, y-47, x-9, y-34,
+                    x, y-53, x+11, y-34, x+39, y-47,
+                    x+27, y-20, fill='darkViolet', border='black')
+        drawCircle(x-12, y-7, 7, fill='red')
+        drawCircle(x+12, y-7, 7, fill='red')
+        drawOval(x, y+12, 20, 8, fill='black')
+        bossTitle = 'WORLD 1 BOSS'
+        health = 5
+    drawLabel(bossTitle, x, y-68, size=13,
+              bold=True, fill='gold')
+    drawRect(x-35, y+43, 70, 10, fill='darkRed',
+             border='black', borderWidth=1)
+    drawRect(x-33, y+45, 66*max(0, app.bossHealth)/health, 6,
              fill='limeGreen')
+    drawLabel(str(max(0, app.bossHealth))+' / '+str(health),
+              x, y+62, size=8, bold=True, fill='white')
+    drawLabel('PRESS G', x, y+77, size=9, bold=True, fill='gold')
 
-    drawLabel('PRESS G TO CHALLENGE',
-              x, y+61, size=9, bold=True)
 
-
-# BIOMES
 
 def drawBiomes(app, camX, camY):
     if app.currentWorld == 2:
-        # World 2: a mysterious, glowing Starfall Realm.
-        drawRect(0-camX, 0-camY, 2000, 2000, fill='midnightBlue')
-        drawRect(0-camX, 0-camY, 2000, 800, fill='darkSlateBlue')
-        drawRect(0-camX, 800-camY, 2000, 400, fill='darkMagenta')
-        drawRect(0-camX, 1200-camY, 2000, 800, fill='darkSlateGray')
-        drawLabel('STARFALL REALM', 1000-camX, 90-camY,
+        drawRect(-camX, -camY, 2000, 2000, fill='midnightBlue')
+        drawRect(-camX, 0-camY, 2000, 700, fill='darkSlateBlue')
+        drawRect(-camX, 700-camY, 2000, 600, fill='darkMagenta')
+        drawRect(-camX, 1300-camY, 2000, 700, fill='darkSlateGray')
+        drawLabel('STARFALL REALM', 1000-camX, 95-camY,
                   size=25, bold=True, fill='white')
-        # Glowing crystal formations across the new world.
-        for x in range(120, 1950, 260):
+        for sx in range(80, 1950, 115):
+            for sy in range(100, 1950, 145):
+                if (sx*3+sy*7) % 5 == 0:
+                    drawCircle(sx-camX, sy-camY, 2,
+                               fill='lightCyan', opacity=70)
+        for x in range(130, 1950, 260):
             for y in range(180, 1900, 310):
                 if abs(x-1000) < 260 and abs(y-1000) < 220:
                     continue
-                drawPolygon(x-camX, y-camY-34,
-                            x-camX-22, y-camY+18,
-                            x-camX+22, y-camY+18,
-                            fill='cyan', border='deepSkyBlue')
-                drawPolygon(x-camX, y-camY-22,
+                drawPolygon(x-camX, y-camY-37,
+                            x-camX-22, y-camY+17,
+                            x-camX+22, y-camY+17,
+                            fill='darkViolet', border='cyan', borderWidth=2)
+                drawPolygon(x-camX, y-camY-25,
                             x-camX-8, y-camY+12,
                             x-camX+8, y-camY+12,
                             fill='lightCyan')
         drawLabel('NEBULA PLAINS', 450-camX, 300-camY,
-                  size=18, bold=True, fill='plum')
+                  size=17, bold=True, fill='plum')
         drawLabel('SHADOW LANDS', 450-camX, 1500-camY,
-                  size=18, bold=True, fill='lightBlue')
+                  size=17, bold=True, fill='lightBlue')
         drawLabel('CRYSTAL WASTES', 1550-camX, 1500-camY,
-                  size=18, bold=True, fill='cyan')
+                  size=17, bold=True, fill='cyan')
         return
+
     if app.currentWorld == 3:
-        drawRect(-camX, -camY, 2000, 2000, fill='aliceBlue')
-        drawRect(-camX, 0-camY, 2000, 2000, fill='snow')
-        drawRect(-camX, 760-camY, 2000, 95, fill='lightBlue')
-        drawRect(-camX, 790-camY, 2000, 30, fill='white')
-        drawLabel('CHRISTMAS WONDERLAND', 1000-camX, 90-camY,
-                  size=27, bold=True, fill='crimson')
+        drawRect(-camX, -camY, 2000, 2000, fill='snow')
+        drawRect(-camX, 760-camY, 2000, 100, fill='lightBlue')
+        drawRect(-camX, 790-camY, 2000, 28, fill='white')
+        drawLabel('CHRISTMAS WONDERLAND', 1000-camX, 95-camY,
+                  size=25, bold=True, fill='crimson')
         drawLabel('NORTH POLE VILLAGE', 450-camX, 300-camY,
-                  size=19, bold=True, fill='darkGreen')
+                  size=17, bold=True, fill='darkGreen')
         drawLabel('FROSTY FOREST', 450-camX, 1500-camY,
-                  size=19, bold=True, fill='blue')
+                  size=17, bold=True, fill='blue')
         drawLabel('CANDY CANE CANYON', 1550-camX, 1500-camY,
-                  size=19, bold=True, fill='crimson')
-        # Snowy pines and festive lights.
-        for tx in range(130, 1900, 250):
-            for ty in range(170, 1900, 300):
-                if abs(ty-800) < 100 or (abs(tx-1000) < 240 and abs(ty-1000) < 180):
-                    continue
-                x, y = tx-camX, ty-camY
-                drawRect(x-5, y-3, 10, 38, fill='saddleBrown')
-                drawPolygon(x, y-55, x-31, y-8, x+31, y-8,
-                            fill='forestGreen', border='darkGreen')
-                drawPolygon(x, y-38, x-25, y+7, x+25, y+7,
-                            fill='green', border='darkGreen')
-                drawCircle(x-13, y-16, 4, fill='red')
-                drawCircle(x+12, y-23, 4, fill='gold')
-                drawCircle(x, y-39, 4, fill='cyan')
-                drawCircle(x-19, y-1, 3, fill='white')
-        # Little decorated gift boxes around the village.
-        for gx, gy in [(350, 350), (550, 400), (1450, 350),
-                       (1650, 500), (350, 1550), (1650, 1650)]:
+                  size=17, bold=True, fill='crimson')
+        for gx, gy in [(350,350),(550,400),(1450,350),
+                       (1650,500),(350,1550),(1650,1650)]:
             x, y = gx-camX, gy-camY
-            drawRect(x-13, y-10, 26, 20, fill='crimson',
+            drawRect(x-14, y-10, 28, 21, fill='crimson',
                      border='darkRed', borderWidth=2)
-            drawRect(x-3, y-10, 6, 20, fill='gold')
-            drawRect(x-13, y-3, 26, 5, fill='gold')
+            drawRect(x-3, y-10, 6, 21, fill='gold')
+            drawRect(x-14, y-3, 28, 6, fill='gold')
             drawCircle(x, y-12, 5, fill='gold')
+        for sx in range(50, 2000, 95):
+            for sy in range(70, 2000, 115):
+                if (sx*5+sy*3) % 7 == 0:
+                    drawCircle(sx-camX, sy-camY, 2,
+                               fill='white', border='lightBlue')
         return
-    drawRect(1200-camX, 0-camY,
-             800, 800, fill='wheat')
 
-    drawLabel('DESERT',
-              1600-camX, 100-camY,
-              size=22, bold=True, fill='saddleBrown')
-
+    # World 1 has distinct desert, snow forest and crystal biomes.
+    drawRect(-camX, -camY, 2000, 2000, fill='paleGreen')
+    drawRect(1200-camX, -camY, 800, 800, fill='wheat')
+    drawRect(-camX, 1100-camY, 800, 900, fill='lightCyan')
+    drawRect(1200-camX, 1100-camY, 800, 900, fill='lavender')
+    # Subtle terrain speckles, fixed to world coordinates.
+    for sx in range(35, 2000, 80):
+        for sy in range(35, 2000, 90):
+            if (sx*11+sy*3) % 4 == 0:
+                if sx >= 1200 and sy < 800:
+                    dot = 'tan'
+                elif sx < 800 and sy >= 1100:
+                    dot = 'white'
+                elif sx >= 1200 and sy >= 1100:
+                    dot = 'thistle'
+                else:
+                    dot = 'lightGreen'
+                drawCircle(sx-camX, sy-camY, 2, fill=dot, opacity=55)
+    drawLabel('DESERT', 1600-camX, 100-camY,
+              size=21, bold=True, fill='saddleBrown')
+    drawLabel('SNOW FOREST', 400-camX, 1180-camY,
+              size=21, bold=True, fill='blue')
+    drawLabel('CRYSTAL VALLEY', 1600-camX, 1180-camY,
+              size=21, bold=True, fill='purple')
     for x in range(1300, 1950, 180):
-        drawRect(x-camX-5, 350-camY,
-                 10, 35, fill='saddleBrown')
-        drawOval(x-camX-25, 325-camY,
-                 50, 35, fill='darkGreen')
-
-    drawRect(0-camX, 1100-camY,
-             800, 900, fill='lightCyan')
-
-    drawLabel('SNOW FOREST',
-              400-camX, 1180-camY,
-              size=22, bold=True, fill='blue')
-
+        drawRect(x-camX-5, 350-camY, 10, 35, fill='saddleBrown')
+        drawOval(x-camX, 325-camY, 52, 38, fill='darkGreen')
     for x in range(100, 750, 160):
         for y in range(1300, 1950, 180):
-            drawLine(x-camX, y-camY,
-                     x-camX, y+25-camY,
+            drawLine(x-camX, y-camY, x-camX, y+25-camY,
                      fill='saddleBrown', lineWidth=6)
-            drawCircle(x-camX, y-8-camY,
-                       20, fill='white',
-                       border='lightBlue')
-
-    drawRect(1200-camX, 1100-camY,
-             800, 900, fill='lavender')
-
-    drawLabel('CRYSTAL VALLEY',
-              1600-camX, 1180-camY,
-              size=22, bold=True, fill='purple')
-
+            drawCircle(x-camX, y-8-camY, 20,
+                       fill='white', border='lightBlue')
     for x in range(1300, 1950, 150):
         for y in range(1300, 1950, 170):
-            drawPolygon(
-                x-camX, y-camY-25,
-                x-camX-17, y-camY+15,
-                x-camX+17, y-camY+15,
-                fill='cyan', border='blue'
-            )
+            drawPolygon(x-camX, y-camY-25,
+                        x-camX-17, y-camY+15,
+                        x-camX+17, y-camY+15,
+                        fill='cyan', border='blue')
 
 
-# WORLD
 
 def drawWorld(app, camX, camY):
-    groundColor = ('lightGreen' if app.currentWorld == 1 else ('midnightBlue' if app.currentWorld == 2 else 'snow'))
-    drawRect(0, 0, 400, 400, fill=groundColor)
-
+    drawRect(0, 0, 600, 400,
+             fill='midnightBlue' if app.currentWorld == 2 else
+             ('aliceBlue' if app.currentWorld == 3 else 'paleGreen'))
     drawBiomes(app, camX, camY)
 
-    drawLine(-camX, 800-camY,
-             2000-camX, 800-camY,
-             fill='tan', lineWidth=65)
+    # Main roads: dark edging, warm center, and dashed markings.
+    roadColor = 'slateGray' if app.currentWorld == 2 else (
+        'lightSteelBlue' if app.currentWorld == 3 else 'peru')
+    roadEdge = 'darkSlateGray' if app.currentWorld != 3 else 'white'
+    for y in [800]:
+        drawLine(-camX, y-camY, 2000-camX, y-camY,
+                 fill=roadEdge, lineWidth=76)
+        drawLine(-camX, y-camY, 2000-camX, y-camY,
+                 fill=roadColor, lineWidth=62)
+        for xx in range(30, 2000, 100):
+            drawLine(xx-camX, y-camY, xx+42-camX, y-camY,
+                     fill='white', lineWidth=3)
+    drawLine(1000-camX, -camY, 1000-camX, 2000-camY,
+             fill=roadEdge, lineWidth=76)
+    drawLine(1000-camX, -camY, 1000-camX, 2000-camY,
+             fill=roadColor, lineWidth=62)
+    for yy in range(30, 2000, 100):
+        drawLine(1000-camX, yy-camY, 1000-camX, yy+42-camY,
+                 fill='white', lineWidth=3)
+    drawLine(250-camX, 450-camY, 250-camX, 600-camY,
+             fill='sienna' if app.currentWorld == 1 else 'lightSteelBlue',
+             lineWidth=32)
 
-    drawLine(1000-camX, -camY,
-             1000-camX, 2000-camY,
-             fill='tan', lineWidth=65)
+    # Lake and shoreline.
+    lakeFill = 'lightBlue' if app.currentWorld == 1 else (
+        'darkViolet' if app.currentWorld == 2 else 'aliceBlue')
+    lakeEdge = 'blue' if app.currentWorld == 1 else (
+        'cyan' if app.currentWorld == 2 else 'lightBlue')
+    drawOval(1000-camX, 1000-camY, 455, 335,
+             fill='darkSlateGray', opacity=18)
+    drawOval(1000-camX, 1000-camY, 435, 315,
+             fill='sandyBrown' if app.currentWorld == 1 else lakeEdge,
+             border=lakeEdge, borderWidth=5)
+    drawOval(1000-camX, 1000-camY, 405, 285,
+             fill=lakeFill, border='white', borderWidth=2)
+    for dx, dy in [(-95,-45),(-25,35),(75,-55),(110,50)]:
+        drawLine(1000+dx-camX, 1000+dy-camY,
+                 1030+dx-camX, 990+dy-camY,
+                 fill='white', opacity=65, lineWidth=3)
 
-    drawLine(250-camX, 450-camY,
-             250-camX, 600-camY,
-             fill='tan', lineWidth=35)
-
-    lakeColor = ('lightBlue' if app.currentWorld == 1 else ('darkViolet' if app.currentWorld == 2 else 'aliceBlue'))
-    lakeBorder = ('blue' if app.currentWorld == 1 else ('cyan' if app.currentWorld == 2 else 'white'))
-    drawOval(1000-camX, 1000-camY,
-             420, 300, fill=lakeColor,
-             border=lakeBorder, borderWidth=6)
-
+    # Trees are placed on a regular world grid, avoiding paths and landmarks.
     for tx in range(100, 1900, 220):
         for ty in range(100, 1900, 220):
-            if abs(ty-800) < 65:
+            if abs(ty-800) < 85 or abs(tx-1000) < 85:
                 continue
-            if abs(tx-1000) < 65:
+            if abs(tx-250) < 150 and abs(ty-450) < 130:
                 continue
-            if abs(tx-250) < 140 and abs(ty-450) < 120:
+            if abs(tx-1650) < 160 and abs(ty-1400) < 130:
                 continue
-            if abs(tx-1650) < 150 and abs(ty-1400) < 120:
+            if abs(tx-1000) < 250 and abs(ty-1000) < 180:
                 continue
-            if abs(tx-1000) < 230 and abs(ty-1000) < 160:
+            if abs(tx-250) < 155 and abs(ty-600) < 135:
                 continue
-            if abs(tx-250) < 150 and abs(ty-600) < 130:
-                continue
-            if tx >= 1200 and ty < 800:
-                continue
-            if tx < 800 and ty >= 1100:
+            if tx >= 1200 and ty < 800 or tx < 800 and ty >= 1100:
                 continue
             if tx >= 1200 and ty >= 1100:
                 continue
-
-            x = tx-camX
-            y = ty-camY
-
+            x, y = tx-camX, ty-camY
+            drawOval(x, y+21, 53, 14, fill='black', opacity=23)
             if app.currentWorld == 3:
-                drawOvalBox(x-25, y+18, 50, 12,
-                            fill='gray', opacity=30)
-                drawRect(x-5, y-1, 10, 29,
-                         fill='saddleBrown', border='darkRed')
-                drawPolygon(x, y-53, x-27, y-8, x+27, y-8,
-                            fill='forestGreen', border='darkGreen',
-                            borderWidth=2)
-                drawPolygon(x, y-34, x-22, y+7, x+22, y+7,
-                            fill='green', border='darkGreen')
-                drawCircle(x-12, y-18, 4, fill='crimson')
-                drawCircle(x+12, y-24, 4, fill='gold')
-                drawCircle(x, y-39, 4, fill='cyan')
-                drawPolygon(x-5, y-51, x+5, y-51,
-                            x, y-61, fill='gold')
+                drawRect(x-5, y-2, 10, 29, fill='saddleBrown')
+                drawPolygon(x, y-65, x-34, y-9, x+34, y-9,
+                            fill='darkGreen', border='forestGreen', borderWidth=2)
+                drawPolygon(x, y-43, x-28, y+7, x+28, y+7,
+                            fill='forestGreen', border='darkGreen', borderWidth=2)
+                drawPolygon(x, y-24, x-20, y+17, x+20, y+17,
+                            fill='green')
+                drawCircle(x-13, y-22, 4, fill='crimson')
+                drawCircle(x+13, y-34, 4, fill='gold')
+                drawCircle(x, y-49, 4, fill='cyan')
+                drawPolygon(x-5, y-62, x+5, y-62, x, y-73, fill='gold')
+                drawCircle(x-20, y+7, 4, fill='white')
             elif app.currentWorld == 2:
-                # Starfall trees: crystal trunks and glowing cosmic crowns.
-                drawOvalBox(x-25, y+18, 50, 12,
-                            fill='black', opacity=35)
-                drawPolygon(x-7, y+20, x-5, y-15,
-                            x+5, y-15, x+9, y+20,
-                            fill='darkSlateBlue', border='cyan',
-                            borderWidth=2)
-                drawPolygon(x-5, y-12, x-2, y-39,
-                            x+3, y-39, x+6, y-12,
-                            fill='darkViolet', border='plum')
-                drawCircle(x, y-35, 25, fill='darkSlateBlue',
-                           border='mediumPurple', borderWidth=3)
-                drawCircle(x-13, y-43, 13, fill='indigo',
-                           border='plum', borderWidth=2)
-                drawCircle(x+13, y-43, 13, fill='darkViolet',
-                           border='cyan', borderWidth=2)
-                drawCircle(x, y-55, 12, fill='royalBlue',
-                           border='lightCyan', borderWidth=2)
-                drawCircle(x-7, y-48, 3, fill='white')
-                drawCircle(x+9, y-39, 3, fill='cyan')
-                drawCircle(x, y-62, 3, fill='gold')
+                drawPolygon(x-7, y+22, x-5, y-22, x+6, y-22,
+                            x+9, y+22, fill='darkSlateBlue',
+                            border='cyan', borderWidth=2)
+                drawPolygon(x, y-76, x-34, y-12, x+34, y-12,
+                            fill='darkViolet', border='cyan', borderWidth=3)
+                drawPolygon(x, y-60, x-23, y-8, x+23, y-8,
+                            fill='royalBlue', border='lightCyan', borderWidth=2)
+                drawCircle(x, y-38, 5, fill='white')
+                drawCircle(x-13, y-24, 3, fill='cyan')
+                drawCircle(x+14, y-28, 3, fill='plum')
             else:
-                # World 1's leafy trees.
-                drawOvalBox(x-23, y+17, 46, 11,
-                            fill='darkSlateGray', opacity=28)
-                drawPolygon(x-7, y-5, x+5, y-5,
-                            x+11, y+28, x-1, y+28,
-                            fill='saddleBrown', border='black',
-                            borderWidth=1)
-                drawPolygon(x-7, y-5, x-1, y-5,
-                            x-1, y+28, x-7, y+28,
-                            fill='peru')
-                drawLine(x+2, y+2, x+5, y+22,
-                         fill='sienna', lineWidth=2)
-                drawLine(x-4, y+5, x-3, y+19,
-                         fill='burlyWood', lineWidth=1)
-                drawOvalBox(x-25, y-25, 50, 39, fill='darkGreen')
-                drawOvalBox(x-21, y-37, 42, 38,
-                            fill='forestGreen',
-                            border='darkGreen', borderWidth=2)
-                drawOvalBox(x-17, y-29, 33, 27, fill='green')
-                drawOvalBox(x-13, y-42, 25, 25, fill='seagreen')
-                drawOvalBox(x-10, y-38, 11, 9, fill='limeGreen')
-                drawOvalBox(x+5, y-30, 10, 8, fill='limeGreen')
-                drawOvalBox(x-19, y-17, 12, 8,
-                            fill='darkOliveGreen')
-                drawCircle(x-5, y-24, 2, fill='paleGreen')
-                drawCircle(x+12, y-19, 2, fill='paleGreen')
-                drawCircle(x-15, y-34, 2, fill='paleGreen')
+                drawRect(x-6, y-2, 12, 31, fill='saddleBrown',
+                         border='sienna', borderWidth=1)
+                drawOval(x, y-25, 54, 45, fill='darkGreen',
+                         border='forestGreen', borderWidth=2)
+                drawOval(x-8, y-40, 42, 39, fill='forestGreen',
+                         border='darkGreen', borderWidth=2)
+                drawOval(x+3, y-30, 30, 28, fill='green')
+                drawCircle(x-12, y-34, 5, fill='limeGreen')
+                drawCircle(x+12, y-20, 5, fill='limeGreen')
+                drawCircle(x-2, y-48, 4, fill='paleGreen')
 
+    # Landmarks and interactables.
     drawFarm(app, camX, camY)
     drawWorldEggs(app, camX, camY)
     drawSecretEgg(app, camX, camY)
+    drawEliEgg(app, camX, camY)
     drawEganBurger(app, camX, camY)
     drawGarretCage(app, camX, camY)
     drawChests(app, camX, camY)
     drawNPCs(app, camX, camY)
     drawBoss(app, camX, camY)
+    drawLabel('LAKE' if app.currentWorld == 1 else
+              ('VOID POOL' if app.currentWorld == 2 else 'FROZEN LAKE'),
+              1000-camX, 1000-camY, size=16, bold=True,
+              fill='darkBlue' if app.currentWorld != 2 else 'white')
 
-    drawLabel('LAKE' if app.currentWorld == 1 else ('VOID POOL' if app.currentWorld == 2 else 'FROZEN LAKE'),
-              1000-camX, 1000-camY,
-              size=18, bold=True,
-              fill='darkBlue' if app.currentWorld == 1 else 'white')
-
+    # Home base designs.
+    bx, by = app.baseX-camX, app.baseY-camY
     if app.currentWorld == 3:
-        bx, by = app.baseX-camX, app.baseY-camY
+        drawOval(bx, by+50, 150, 25, fill='black', opacity=25)
         drawRect(bx-62, by-35, 124, 80, fill='crimson',
                  border='darkRed', borderWidth=4)
-        drawPolygon(bx-70, by-35, bx, by-82, bx+70, by-35,
+        drawPolygon(bx-70, by-35, bx, by-85, bx+70, by-35,
                     fill='forestGreen', border='gold', borderWidth=3)
-        drawRect(bx-13, by+5, 26, 40, fill='saddleBrown',
-                 border='gold')
-        drawRect(bx-48, by-20, 22, 22, fill='lightBlue',
-                 border='white', borderWidth=2)
-        drawRect(bx+26, by-20, 22, 22, fill='lightBlue',
-                 border='white', borderWidth=2)
-        drawLabel("SANTA'S WORKSHOP", bx, by-91,
-                  size=14, bold=True, fill='crimson')
-        drawLabel('EGGS: ' + str(app.eggs), bx, by+24,
-                  size=11, bold=True, fill='white')
+        drawRect(bx-13, by+5, 26, 40, fill='saddleBrown', border='gold')
+        for wx in [-37, 37]:
+            drawRect(bx+wx-10, by-20, 20, 22, fill='lightBlue',
+                     border='white', borderWidth=2)
+        drawLabel("SANTA'S WORKSHOP", bx, by-94,
+                  size=12, bold=True, fill='crimson')
     elif app.currentWorld == 2:
-        # World 2 home base: a glowing Starfall crystal fortress.
-        bx = app.baseX-camX
-        by = app.baseY-camY
-        drawPolygon(bx-70, by+43, bx+70, by+43,
-                    bx+82, by+58, bx-58, by+58,
-                    fill='midnightBlue', border='cyan',
-                    borderWidth=3)
-        drawRect(bx-58, by-35, 116, 78,
-                 fill='darkSlateBlue', border='cyan',
-                 borderWidth=3)
-        drawPolygon(bx-58, by-35, bx, by-67,
-                    bx+58, by-35, fill='indigo',
-                    border='plum', borderWidth=3)
-        drawPolygon(bx-12, by+42, bx-12, by-5,
-                    bx, by-22, bx+12, by-5,
-                    bx+12, by+42, fill='darkViolet',
-                    border='lightCyan', borderWidth=2)
-        drawCircle(bx, by-39, 8, fill='cyan',
-                   border='white', borderWidth=2)
-        drawLine(bx-45, by-20, bx-45, by+20,
-                 fill='mediumPurple', lineWidth=5)
-        drawLine(bx+45, by-20, bx+45, by+20,
-                 fill='mediumPurple', lineWidth=5)
-        drawLabel('STARFALL BASE', bx, by-78,
-                  size=15, bold=True, fill='cyan')
-        drawLabel('STAR EGGS: ' + str(app.eggs),
-                  bx, by+20, size=11, bold=True,
-                  fill='white')
+        drawOval(bx, by+55, 155, 25, fill='black', opacity=25)
+        drawPolygon(bx-72, by+42, bx+72, by+42,
+                    bx+85, by+58, bx-58, by+58,
+                    fill='midnightBlue', border='cyan', borderWidth=3)
+        drawRect(bx-58, by-35, 116, 78, fill='darkSlateBlue',
+                 border='cyan', borderWidth=3)
+        drawPolygon(bx-58, by-35, bx, by-72, bx+58, by-35,
+                    fill='indigo', border='plum', borderWidth=3)
+        drawPolygon(bx-13, by+42, bx-13, by-7, bx, by-25,
+                    bx+13, by-7, bx+13, by+42,
+                    fill='darkViolet', border='lightCyan', borderWidth=2)
+        drawCircle(bx, by-43, 9, fill='cyan', border='white', borderWidth=2)
+        drawLabel('STARFALL BASE', bx, by-82,
+                  size=13, bold=True, fill='cyan')
     else:
-        drawPolygon(app.baseX-camX-55, app.baseY-camY+40,
-                    app.baseX-camX+55, app.baseY-camY+40,
-                    app.baseX-camX+65, app.baseY-camY+53,
-                    app.baseX-camX-45, app.baseY-camY+53,
-                    fill='sienna', border='black')
-        drawRect(app.baseX-camX-55,
-                 app.baseY-camY-40,
-                 110, 80, fill='sandyBrown',
-                 border='black', borderWidth=3)
-        drawLine(app.baseX-camX-45, app.baseY-camY-30,
-                 app.baseX-camX-45, app.baseY-camY+25,
-                 fill='wheat', lineWidth=5)
-        drawLabel('YOUR BASE',
-                  app.baseX-camX, app.baseY-camY,
-                  size=14, bold=True)
-        drawLabel('EGGS: ' + str(app.eggs),
-                  app.baseX-camX, app.baseY-camY+18,
-                  size=11, bold=True)
+        drawOval(bx, by+52, 145, 24, fill='black', opacity=25)
+        drawRect(bx-58, by-39, 116, 82, fill='sandyBrown',
+                 border='saddleBrown', borderWidth=4)
+        drawPolygon(bx-68, by-38, bx, by-83, bx+68, by-38,
+                    fill='fireBrick', border='saddleBrown', borderWidth=3)
+        drawRect(bx-14, by+3, 28, 40, fill='saddleBrown', border='black')
+        for wx in [-35, 35]:
+            drawRect(bx+wx-9, by-20, 18, 20, fill='lightBlue',
+                     border='white', borderWidth=2)
+        drawLabel('YOUR BASE', bx, by-91, size=13,
+                  bold=True, fill='darkGreen')
+    drawLabel('EGGS: '+str(app.eggs), bx, by+20,
+              size=10, bold=True, fill='white')
 
-    drawPolygon(app.enemyBaseX-camX-65,
-                app.enemyBaseY-camY+45,
-                app.enemyBaseX-camX+65,
-                app.enemyBaseY-camY+45,
-                app.enemyBaseX-camX+78,
-                app.enemyBaseY-camY+59,
-                app.enemyBaseX-camX-52,
-                app.enemyBaseY-camY+59,
-                fill='fireBrick', border='black')
-    drawRect(app.enemyBaseX-camX-65,
-             app.enemyBaseY-camY-45,
-             130, 90, fill='salmon',
-             border='black', borderWidth=3)
+    # Enemy base.
+    ex, ey = app.enemyBaseX-camX, app.enemyBaseY-camY
+    drawOval(ex, ey+55, 160, 25, fill='black', opacity=25)
+    drawRect(ex-65, ey-42, 130, 90, fill='fireBrick',
+             border='darkRed', borderWidth=4)
+    drawPolygon(ex-74, ey-40, ex, ey-88, ex+74, ey-40,
+                fill='darkRed', border='black', borderWidth=3)
+    drawRect(ex-15, ey+5, 30, 43, fill='saddleBrown', border='black')
+    drawLabel('ENEMY BASE', ex, ey-20, size=12,
+              bold=True, fill='white')
+    drawLabel('EGGS: '+str(app.enemyEggs), ex, ey+25,
+              size=10, bold=True, fill='gold')
 
-    drawLabel('ENEMY BASE',
-              app.enemyBaseX-camX,
-              app.enemyBaseY-camY-15,
-              size=14, bold=True)
-
-    drawLabel('EGGS: ' + str(app.enemyEggs),
-              app.enemyBaseX-camX,
-              app.enemyBaseY-camY+12,
-              size=12, bold=True)
-
-    # A single portal cycles through unlocked worlds.
-    portalX = 370
-    portalY = 450
+    # Portal with layered rings.
+    portalX, portalY = 370-camX, 450-camY
     if app.currentWorld == 1 and app.world2Unlocked:
-        portalColor, portalBorder, portalText = 'purple', 'cyan', 'WORLD 2'
+        pColor, pBorder, pText = 'purple', 'cyan', 'WORLD 2'
     elif app.currentWorld == 2 and app.world3Unlocked:
-        portalColor, portalBorder, portalText = 'crimson', 'gold', 'WORLD 3'
+        pColor, pBorder, pText = 'crimson', 'gold', 'WORLD 3'
     elif app.currentWorld == 2:
-        portalColor, portalBorder, portalText = 'purple', 'cyan', 'WORLD 1'
+        pColor, pBorder, pText = 'purple', 'cyan', 'WORLD 1'
     elif app.currentWorld == 3:
-        portalColor, portalBorder, portalText = 'lightBlue', 'white', 'WORLD 1'
+        pColor, pBorder, pText = 'lightBlue', 'white', 'WORLD 1'
     else:
-        portalColor, portalBorder, portalText = None, None, ''
-
-    if portalColor is not None:
-        drawOval(portalX-camX, portalY-camY, 58, 76,
-                 fill=portalColor, border=portalBorder, borderWidth=5)
-        drawOval(portalX-camX, portalY-camY, 34, 54,
-                 fill='darkBlue', border='white', borderWidth=2)
-        drawLabel(portalText, portalX-camX, portalY-camY-53,
-                  size=10, bold=True, fill='white')
-        drawLabel('PRESS E', portalX-camX, portalY-camY+53,
+        pColor, pBorder, pText = None, None, ''
+    if pColor is not None:
+        drawOval(portalX, portalY, 75, 91, fill=pColor,
+                 border=pBorder, borderWidth=5)
+        drawOval(portalX, portalY, 53, 72, fill='midnightBlue',
+                 border='white', borderWidth=2)
+        drawOval(portalX, portalY, 28, 54, fill='royalBlue',
+                 opacity=70)
+        drawCircle(portalX-12, portalY-15, 3, fill='white')
+        drawCircle(portalX+13, portalY+12, 3, fill='cyan')
+        drawLabel(pText, portalX, portalY-59,
+                  size=9, bold=True, fill='white')
+        drawLabel('PRESS E', portalX, portalY+59,
                   size=9, bold=True, fill='white')
 
+    drawRect(-camX, -camY, app.worldWidth, app.worldHeight,
+             fill=None, border='darkSlateGray', borderWidth=8)
 
-    drawRect(-camX, -camY,
-             app.worldWidth, app.worldHeight,
-             fill=None, border='darkGreen',
-             borderWidth=8)
-
-
-# PET SKINS
 
 def drawPetSkin(pet, x, y):
     name = pet[0]
@@ -1363,380 +1313,289 @@ def drawPets(app, playerX, playerY):
 
 # PET INVENTORY
 
+
 def drawInventory(app):
-    drawRect(10, 12, 380, 376,
-             fill='white', border='darkGreen',
-             borderWidth=4)
-
-    drawRect(14, 16, 372, 42, fill='darkGreen')
-
-    drawLabel('YOUR PET INVENTORY',
-              200, 37, size=20,
+    drawRect(9, 10, 382, 380, fill='midnightBlue',
+             border='gold', borderWidth=4)
+    drawRect(14, 15, 372, 43, fill='darkGreen',
+             border='limeGreen', borderWidth=1)
+    drawLabel('PET COMPANIONS', 200, 36, size=21,
               bold=True, fill='white')
-
-    drawLabel('Pets owned: ' + str(len(app.petInventory)),
-              200, 72, size=12, bold=True)
-
-    drawLabel('Total pet income: +' +
-              str(app.petBonus) + ' coins/sec',
-              200, 88, size=11, bold=True,
-              fill='darkGreen')
-
-    rarityColors = {
-        'Common': 'gray',
-        'Uncommon': 'green',
-        'Rare': 'blue',
-        'Epic': 'purple',
-        'Legendary': 'orange',
-        'Mythical': 'red'
-    }
-
+    drawLabel('OWNED: '+str(len(app.petInventory))+
+              '     PASSIVE INCOME: +'+str(app.petBonus)+'/SEC',
+              200, 75, size=10, bold=True, fill='gold')
+    rarityColors = {'Common':'gray','Uncommon':'green','Rare':'blue',
+                    'Epic':'purple','Legendary':'orange','Mythical':'red',
+                    'SECRET':'gold','SECRET GOD':'cyan'}
     if len(app.petInventory) == 0:
-        drawLabel('You do not have any pets yet!',
-                  200, 190, size=15, bold=True)
-        drawLabel('Hatch eggs at your farm to get pets.',
-                  200, 215, size=11)
+        drawCircle(200, 174, 37, fill='darkSlateBlue',
+                   border='lightBlue', borderWidth=3)
+        drawLabel('?', 200, 174, size=36, bold=True, fill='white')
+        drawLabel('No pets yet!', 200, 235, size=16,
+                  bold=True, fill='white')
+        drawLabel('Hatch eggs at your farm to discover companions.',
+                  200, 258, size=9, fill='lightGray')
     else:
         start = app.inventoryScroll
-        end = min(len(app.petInventory), start + 18)
-
+        end = min(len(app.petInventory), start+18)
         for i in range(start, end):
             pet = app.petInventory[i]
-            column = (i-start) % 2
-            row = (i-start) // 2
-
-            x = 105 if column == 0 else 295
-            y = 115 + row*28
-
-            drawRect(x-85, y-11, 170, 24,
-                     fill='lightGray',
-                     border=rarityColors.get(pet[1], 'black'))
-
-            drawCircle(x-73, y, 7, fill=pet[3],
-                       border='black')
-
-            drawLabel(pet[0], x-25, y-4,
-                      size=9, bold=True)
-
-            drawLabel('+' + str(pet[2]) + '/s',
-                      x+55, y+5, size=8,
-                      bold=True, fill='darkGreen')
-
-            drawLabel(pet[4], x-25, y+6,
-                      size=7, fill='purple')
-
-    drawLabel('UP/DOWN: Scroll through pets',
-              200, 365, size=9, bold=True)
-
-    drawLabel('Press F to close inventory',
-              200, 380, size=10, bold=True)
+            col, row = (i-start)%2, (i-start)//2
+            x = 105 if col == 0 else 295
+            y = 111+row*28
+            edge = rarityColors.get(pet[1], 'gold')
+            drawRect(x-86, y-11, 172, 24, fill='darkSlateGray',
+                     border=edge, borderWidth=2)
+            drawCircle(x-70, y, 8, fill=pet[3],
+                       border='white', borderWidth=1)
+            drawLabel(pet[0], x-22, y-4, size=8,
+                      bold=True, fill='white')
+            drawLabel('+'+str(pet[2])+'/s', x+57, y+5,
+                      size=8, bold=True, fill='lightGreen')
+            drawLabel(pet[4], x-22, y+6, size=7, fill='gold')
+    drawLabel('UP / DOWN: SCROLL', 200, 365,
+              size=9, bold=True, fill='gold')
+    drawLabel('PRESS F TO CLOSE', 200, 380,
+              size=9, bold=True, fill='white')
 
 
-# PET INDEX
 
 def drawPetIndex(app):
-    drawRect(10, 15, 380, 370,
-             fill='white', border='darkGreen',
-             borderWidth=4)
-
-    drawRect(14, 19, 372, 40, fill='darkGreen')
-
-    drawLabel('PET COLLECTION INDEX',
-              200, 39, size=20,
+    drawRect(9, 10, 382, 380, fill='midnightBlue',
+             border='gold', borderWidth=4)
+    drawRect(14, 15, 372, 42, fill='darkSlateBlue',
+             border='cyan', borderWidth=1)
+    drawLabel('DISCOVERY INDEX', 200, 36, size=20,
               bold=True, fill='white')
-
-    discovered = 0
-    for name in app.petCollection:
-        if app.petCollection[name] > 0:
-            discovered += 1
-
-    drawLabel('Discovered: ' + str(discovered) + ' / ' + str(len(app.petData)),
-              200, 70, size=12, bold=True)
-
-    rarityColors = {
-        'Common': 'gray',
-        'Uncommon': 'green',
-        'Rare': 'blue',
-        'Epic': 'purple',
-        'Legendary': 'orange',
-        'Mythical': 'red'
-    }
-
-    for i in range(len(app.petData)):
-        pet = app.petData[i]
-        name = pet[0]
-        rarity = pet[1]
-        count = app.petCollection[name]
-
-        displayName = name if count > 0 else '???'
-
-        column = i // 20
-        row = i % 20
-
-        x = 105 if column == 0 else 295
-        y = 91 + row * 12
-
-        drawCircle(x-82, y, 4,
-                   fill=rarityColors[rarity])
-
-        drawLabel(displayName + ' x' + str(count),
-                  x, y, size=8,
-                  bold=(count > 0))
-
-    if app.arloFound:
-        drawLabel("ARLO'S SON - SECRET GOD",
-                  200, 337, size=10,
-                  bold=True, fill='purple')
-    else:
-        drawLabel('??? - SECRET GOD',
-                  200, 337, size=10,
-                  bold=True, fill='purple')
-
-    if app.eliFound:
-        drawLabel('ELI - SECRET GOD (WORLD 2)',
-                  200, 350, size=10,
-                  bold=True, fill='blue')
-    else:
-        drawLabel('??? - SECRET GOD (WORLD 2)',
-                  200, 350, size=10,
-                  bold=True, fill='blue')
-
-    drawLabel('GRAY Common | GREEN Uncommon | BLUE Rare',
-              200, 365, size=8)
-
-    drawLabel('PURPLE Epic | ORANGE Legendary | RED Mythical',
-              200, 378, size=8)
+    discovered = sum(1 for name in app.petCollection
+                     if app.petCollection[name] > 0)
+    drawLabel('DISCOVERED: '+str(discovered)+' / '+str(len(app.petData)),
+              200, 70, size=11, bold=True, fill='gold')
+    rarityColors = {'Common':'gray','Uncommon':'green','Rare':'blue',
+                    'Epic':'purple','Legendary':'orange','Mythical':'red'}
+    for i, pet in enumerate(app.petData):
+        name, rarity = pet[0], pet[1]
+        count = app.petCollection.get(name, 0)
+        column, row = i//20, i%20
+        x, y = (105 if column == 0 else 295), 91+row*11
+        drawCircle(x-82, y, 3, fill=rarityColors[rarity])
+        drawLabel((name if count else '???')+' x'+str(count),
+                  x, y, size=7, bold=(count>0),
+                  fill='white' if count else 'gray')
+    drawLabel("ARLO'S SON: "+('FOUND' if app.arloFound else '???'),
+              200, 326, size=9, bold=True, fill='gold')
+    drawLabel('ELI: '+('FOUND' if app.eliFound else '???'),
+              200, 340, size=9, bold=True, fill='cyan')
+    drawLabel('EGAN: '+('FOUND' if app.eganFound else '???'),
+              200, 353, size=9, bold=True, fill='peru')
+    drawLabel('PRESS I TO CLOSE', 200, 378,
+              size=9, bold=True, fill='white')
 
 
-# HUD
 
 def drawHUD(app):
-    drawRect(0, 0, 400, 38, fill='darkGreen')
+    # Compact top bar with distinct resource cards.
+    drawRect(0, 0, 600, 38, fill='midnightBlue')
+    drawRect(0, 35, 600, 3, fill='gold')
+    drawLabel('HATCH & RUN', 300, 11, size=15,
+              bold=True, fill='white')
+    worldName = ['WORLD 1', 'STARFALL', 'CHRISTMAS'][app.currentWorld-1]
+    drawLabel(worldName, 300, 27, size=8, bold=True, fill='gold')
 
-    drawLabel('STEAL AN EGG', 200, 11,
-              size=16, bold=True, fill='white')
+    eggTitle = 'EGGS' if app.currentWorld == 1 else (
+        'STAR EGGS' if app.currentWorld == 2 else 'SNOW EGGS')
+    drawRect(7, 44, 140, 39, fill='darkSlateBlue',
+             border='lightBlue', borderWidth=1)
+    drawLabel(eggTitle, 77, 54, size=8, bold=True, fill='lightBlue')
+    drawLabel(str(app.eggs), 77, 70, size=16, bold=True, fill='white')
 
-    drawLabel(('STAR EGGS: ' if app.currentWorld == 2 else ('SNOW EGGS: ' if app.currentWorld == 3 else 'EGGS: ')) + str(app.eggs),
-              90, 29, size=10, bold=True, fill='white')
+    drawRect(155, 44, 140, 39, fill='darkGreen',
+             border='limeGreen', borderWidth=1)
+    drawLabel('COINS', 225, 54, size=8, bold=True, fill='lightGreen')
+    drawLabel(str(app.coins), 225, 70, size=16, bold=True, fill='gold')
 
-    drawLabel('COINS: ' + str(app.coins),
-              290, 29, size=10, bold=True, fill='gold')
+    readyCount = sum(1 for egg in app.farmEggs
+                     if egg[2] >= app.hatchTime)
+    drawRect(303, 44, 140, 39, fill='saddleBrown',
+             border='gold', borderWidth=1)
+    drawLabel('FARM', 373, 54, size=8, bold=True, fill='white')
+    drawLabel(str(readyCount)+' READY', 373, 70,
+              size=9, bold=True, fill='gold')
 
-    drawRect(5, 44, 105, 42,
-             fill='white', border='black')
+    drawRect(451, 44, 142, 39, fill='darkSlateGray',
+             border='silver', borderWidth=1)
+    drawLabel('PETS', 522, 54, size=8, bold=True, fill='white')
+    drawLabel(str(len(app.petInventory)), 522, 70,
+              size=15, bold=True, fill='white')
 
-    drawLabel('INCOME', 57, 53,
-              size=9, bold=True)
+    # Message ribbon.
+    drawRect(18, 91, 564, 25, fill='white',
+             border='darkSlateGray', borderWidth=1)
+    drawLabel(app.message, 300, 104, size=8,
+              bold=True, fill='black')
 
-    drawLabel('+' + str(app.eggRate) + ' eggs/s',
-              57, 66, size=8)
-
-    drawLabel('+' + str(app.coinRate + app.petBonus) + ' coins/s',
-              57, 78, size=8)
-
-    readyCount = 0
-    for egg in app.farmEggs:
-        if egg[2] >= app.hatchTime:
-            readyCount += 1
-
-    drawRect(115, 44, 85, 42,
-             fill='lightYellow', border='gold')
-
-    drawLabel('FARM', 157, 53,
-              size=9, bold=True)
-
-    drawLabel(str(len(app.farmEggs)) + ' eggs',
-              157, 66, size=8)
-
-    drawLabel(str(readyCount) + ' ready',
-              157, 78, size=8)
-
-    drawRect(205, 44, 105, 42,
-             fill='white', border='black')
-
-    drawLabel('LOCATION', 257, 53,
-              size=9, bold=True)
-
-    drawLabel(str(int(app.playerX)) + ', ' +
-              str(int(app.playerY)),
-              257, 69, size=9)
-
-    drawLabel('LAST: ' + app.lastRarity,
-              315, 53, size=8, bold=True)
-
-    drawLabel(app.lastVariant,
-              315, 66, size=8)
-
-    drawLabel(app.message, 200, 101,
-              size=9, bold=True, fill='black')
+    # Income strip.
+    drawRect(18, 121, 564, 25, fill='midnightBlue',
+             border='gold', borderWidth=1)
+    drawLabel('INCOME', 90, 133, size=8, bold=True, fill='gold')
+    drawLabel('+'+str(app.eggRate)+' eggs/s', 250, 133,
+              size=9, bold=True, fill='white')
+    drawLabel('+'+str(app.coinRate+app.petBonus)+' coins/s',
+              480, 133, size=9, bold=True, fill='lightGreen')
 
     if app.showControls:
-        drawRect(5, 375, 390, 20,
-                 fill='white', border='black')
-
-        drawLabel('WASD MOVE | E INTERACT | G BOSS',
-                  200, 381, size=8, bold=True)
-
-        drawLabel('B SHOP | I INDEX | F PETS | C HATS',
-                  200, 390, size=8, bold=True)
+        drawRect(8, 369, 584, 25, fill='midnightBlue',
+                 border='gold', borderWidth=1)
+        drawLabel('WASD MOVE  |  E INTERACT  |  G BOSS',
+                  300, 378, size=8, bold=True, fill='white')
+        drawLabel('B SHOP  |  I INDEX  |  F PETS  |  C HATS',
+                  300, 389, size=8, bold=True, fill='gold')
 
 
-# SHOP
 
 def drawShop(app):
-    drawRect(15, 20, 370, 370,
-             fill='lightYellow',
-             border='darkGreen', borderWidth=4)
-
-    drawLabel('EGG SHOP', 200, 43,
-              size=25, bold=True, fill='darkGreen')
-
-    drawLabel('Your coins: ' + str(app.coins),
-              200, 65, size=14, bold=True)
-
+    drawRect(10, 12, 380, 376, fill='midnightBlue',
+             border='gold', borderWidth=4)
+    drawRect(15, 17, 370, 48, fill='darkGreen',
+             border='limeGreen', borderWidth=1)
+    drawLabel('UPGRADE SHOP', 200, 39, size=23,
+              bold=True, fill='white')
+    drawLabel('YOUR COINS: '+str(app.coins), 200, 77,
+              size=12, bold=True, fill='gold')
     items = [
-        ['EGG FARM (+1 egg/sec)', app.farmCost],
-        ['GOLDEN FARM (+5 eggs/sec)', app.goldenCost],
-        ['BETTER COLLECTOR', app.clickCost],
-        ['SHIELD', app.shieldCost],
-        ['LUCKY CHARM', app.luckCost]
+        ['EGG FARM  +1 EGG/SEC', app.farmCost, 'lightBlue'],
+        ['GOLDEN FARM  +5 EGGS/SEC', app.goldenCost, 'gold'],
+        ['BETTER COLLECTOR', app.clickCost, 'lightGreen'],
+        ['SHIELD', app.shieldCost, 'plum'],
+        ['LUCKY CHARM', app.luckCost, 'lavender']
     ]
-
-    colors = [
-        'lightBlue', 'gold', 'lightGreen',
-        'plum', 'lavender'
-    ]
-
-    for i in range(5):
-        y = 80 + i*55
-
-        drawRect(30, y, 340, 48,
-                 fill=colors[i], border='black')
-
-        drawLabel(items[i][0],
-                  145, y+13, size=12, bold=True)
-
-        drawLabel('Cost: ' + str(items[i][1]),
-                  120, y+32, size=10)
-
-        drawLabel('BUY', 325, y+23,
-                  size=15, bold=True)
-
-    drawLabel('Shields: ' + str(app.shields) +
-              ' | Luck: ' + str(app.luckLevel),
-              200, 350, size=11, bold=True)
-
-    drawLabel('Pity: Rare at 20 | Epic at 60 | Legendary at 150',
-              200, 367, size=8, bold=True)
-
-    drawLabel('Press B to close',
-              200, 380, size=10)
+    for i, item in enumerate(items):
+        y = 91+i*48
+        drawRect(27, y, 346, 41, fill='darkSlateGray',
+                 border=item[2], borderWidth=2)
+        drawCircle(48, y+20, 11, fill=item[2],
+                   border='white', borderWidth=1)
+        drawLabel(str(i+1), 48, y+20, size=10,
+                  bold=True, fill='black')
+        drawLabel(item[0], 165, y+14, size=9,
+                  bold=True, fill='white')
+        drawLabel('COST: '+str(item[1]), 165, y+29,
+                  size=8, bold=True, fill='gold')
+        drawRect(315, y+7, 48, 27, fill='darkGreen',
+                 border='limeGreen', borderWidth=1)
+        drawLabel('BUY', 339, y+21, size=10,
+                  bold=True, fill='white')
+    drawLabel('SHIELDS: '+str(app.shields)+'   LUCK: '+str(app.luckLevel),
+              200, 342, size=10, bold=True, fill='cyan')
+    drawLabel('PITY: RARE 20  |  EPIC 60  |  LEGENDARY 150',
+              200, 359, size=8, bold=True, fill='white')
+    drawLabel('PRESS B TO CLOSE', 200, 378,
+              size=9, bold=True, fill='gold')
 
 
-# HAT COLLECTION MENU
 
 def drawHatMenu(app):
-    drawRect(15, 20, 370, 370, fill='lightBlue',
-             border='darkBlue', borderWidth=4)
-    drawRect(19, 24, 362, 42, fill='darkBlue')
-    drawLabel('HAT COLLECTION', 200, 45,
-              size=22, bold=True, fill='white')
-    drawLabel('Coins: ' + str(app.coins) +
-              ' | Equipped: ' + app.equippedHat,
-              200, 77, size=11, bold=True)
-    for i in range(len(app.hats)):
-        hat = app.hats[i]
-        y = 96 + i*42
+    drawRect(10, 12, 380, 376, fill='midnightBlue',
+             border='cyan', borderWidth=4)
+    drawRect(15, 17, 370, 45, fill='darkSlateBlue',
+             border='lightBlue', borderWidth=1)
+    drawLabel('HAT COLLECTION', 200, 39, size=22,
+              bold=True, fill='white')
+    drawLabel('COINS: '+str(app.coins)+'   EQUIPPED: '+app.equippedHat,
+              200, 78, size=9, bold=True, fill='gold')
+    for i, hat in enumerate(app.hats):
+        y = 94+i*42
         owned = hat[2]
-        drawRect(32, y, 336, 36,
-                 fill='white' if owned else 'lightGray',
-                 border='gold' if hat[0] == app.equippedHat else 'gray',
+        selected = hat[0] == app.equippedHat
+        drawRect(29, y, 342, 35,
+                 fill='darkGreen' if selected else 'darkSlateGray',
+                 border='gold' if selected else 'gray',
                  borderWidth=2)
-        drawLabel(hat[0], 125, y+18, size=12, bold=True)
-        if hat[0] == app.equippedHat:
-            status = 'EQUIPPED'
-        elif owned:
-            status = 'EQUIP'
-        else:
-            status = 'BUY ' + str(hat[1])
-        drawLabel(status, 290, y+18, size=11, bold=True,
-                  fill='darkGreen' if owned else 'darkRed')
-    drawLabel('Click a hat to buy or equip it. Press C to close.',
-              200, 365, size=9, bold=True)
+        drawCircle(52, y+17, 10,
+                   fill=['crimson','forestGreen','saddleBrown',
+                         'black','gold','cyan'][i],
+                   border='white')
+        drawLabel(hat[0], 160, y+17, size=10,
+                  bold=True, fill='white')
+        status = 'EQUIPPED' if selected else (
+            'EQUIP' if owned else 'BUY '+str(hat[1]))
+        drawLabel(status, 310, y+17, size=9,
+                  bold=True, fill='gold' if owned else 'lightGreen')
+    drawLabel('CLICK A HAT TO BUY OR EQUIP', 200, 365,
+              size=9, bold=True, fill='white')
+    drawLabel('PRESS C TO CLOSE', 200, 380,
+              size=9, bold=True, fill='cyan')
 
 
-# DRAW EVERYTHING
 
 def redrawAll(app):
     if not app.started:
-        drawRect(0, 0, 400, 400, fill='midnightBlue')
-        drawRect(12, 12, 376, 376, fill='darkGreen',
+        # Dramatic title screen.
+        drawRect(0, 0, 600, 400, fill='midnightBlue')
+        drawCircle(300, 145, 145, fill='darkViolet', opacity=18)
+        drawCircle(300, 145, 108, fill='royalBlue', opacity=16)
+        for sx, sy, radius in [(134,40,2),(180,95,2),(430,50,2),
+                               (460,150,3),(155,220,2),(410,260,2),
+                               (220,310,2),(370,340,2),(300,55,2)]:
+            drawCircle(sx, sy, radius, fill='white')
+        # Decorative eggs around the logo.
+        for ex, ey, color in [(162,150,'gold'),(438,150,'cyan'),
+                              (205,230,'crimson'),(395,230,'purple')]:
+            drawOval(ex, ey+5, 32, 42, fill=color,
+                     border='white', borderWidth=2)
+            drawOval(ex-6, ey-4, 8, 16, fill='white', opacity=70)
+        drawRect(112, 12, 376, 376, fill=None,
                  border='gold', borderWidth=4)
-        drawLabel('HATCH AND RUN', 200, 92, size=29,
-                  bold=True, fill='white')
-        drawLabel('OPEN WORLD EDITION ULTRA DELUXE', 200, 128,
-                  size=15, bold=True, fill='gold')
-        drawLabel('Explore three worlds â€¢ Hatch pets â€¢ Find secrets',
-                  200, 178, size=11, fill='white')
-        drawLabel('Your adventure has no final victory screen!',
-                  200, 204, size=10, fill='lightGreen')
-
-        # Play button
-        drawRect(70, 245, 260, 58, fill='gold',
-                 border='white', borderWidth=3)
-        drawLabel('PRESS RETURN TO PLAY', 200, 274, size=18,
-                  bold=True, fill='midnightBlue')
-
-        drawLabel('Play Hatch and Run Open World Edition Ultra Deluxe',
-                  200, 333, size=11, bold=True, fill='white')
-        drawLabel('WASD / Arrows to move', 200, 358,
-                  size=10, fill='lightGray')
+        drawRect(120, 20, 360, 360, fill=None,
+                 border='white', borderWidth=1)
+        drawLabel('HATCH AND RUN', 300, 83,
+                  size=30, bold=True, fill='white')
+        drawLabel('OPEN WORLD EDITION', 300, 112,
+                  size=16, bold=True, fill='cyan')
+        drawLabel('ULTRA DELUXE', 300, 137,
+                  size=18, bold=True, fill='gold')
+        drawLine(172, 162, 428, 162, fill='gold', lineWidth=2)
+        drawLabel('THREE WORLDS  â€¢  HUNDREDS OF DISCOVERIES',
+                  300, 190, size=9, bold=True, fill='white')
+        drawLabel('HATCH PETS  â€¢  FIND SECRETS  â€¢  EXPLORE',
+                  300, 208, size=9, bold=True, fill='lightBlue')
+        drawRect(161, 245, 278, 60, fill='gold',
+                 border='white', borderWidth=4)
+        drawRect(168, 252, 264, 46, fill='darkGreen',
+                 border='darkSlateGray', borderWidth=1)
+        drawLabel('PRESS RETURN TO PLAY', 300, 275,
+                  size=17, bold=True, fill='white')
+        drawLabel('WASD / ARROWS TO MOVE', 300, 335,
+                  size=10, bold=True, fill='lightGray')
+        drawLabel('YOUR ADVENTURE NEVER ENDS', 300, 358,
+                  size=10, bold=True, fill='gold')
         return
 
-    camX = max(0, min(app.worldWidth-400,
-                      app.playerX-200))
-    camY = max(0, min(app.worldHeight-400,
-                      app.playerY-200))
-
+    camX = max(0, min(app.worldWidth-600, app.playerX-300))
+    camY = max(0, min(app.worldHeight-400, app.playerY-200))
     drawWorld(app, camX, camY)
-    worldName = ['WORLD 1', 'WORLD 2', 'CHRISTMAS WORLD'][app.currentWorld-1]
-    drawLabel(worldName, 200, 12, size=13, bold=True,
-              fill='white' if app.currentWorld == 2 else
-              ('crimson' if app.currentWorld == 3 else 'darkGreen'))
-
-    screenX = app.playerX-camX
-    screenY = app.playerY-camY
-
-    drawPlayer(app, screenX, screenY)
+    screenX, screenY = app.playerX-camX, app.playerY-camY
     drawPets(app, screenX, screenY)
+    drawPlayer(app, screenX, screenY)
 
     if app.showHUD:
         drawHUD(app)
-
     if app.shopOpen:
         drawShop(app)
-
     if app.indexOpen:
         drawPetIndex(app)
-
     if app.inventoryOpen:
         drawInventory(app)
-
     if app.hatMenuOpen:
         drawHatMenu(app)
-
     if app.gameOver:
-        drawRect(30, 140, 340, 110,
-                 fill='yellow', border='black',
-                 borderWidth=3)
+        drawRect(125, 135, 350, 125, fill='midnightBlue',
+                 border='gold', borderWidth=4)
+        drawLabel(app.message, 300, 174, size=16,
+                  bold=True, fill='white')
+        drawLabel('EGG MILLIONAIRE!', 300, 212,
+                  size=18, bold=True, fill='gold')
 
-        drawLabel(app.message, 200, 170,
-                  size=20, bold=True)
-        drawLabel('You are the Egg Millionaire!',
-                  200, 205, size=13, bold=True)
-
-
-# PET HATCHING
 
 def hatchEgg(app, eggType=0):
     # Luck improves the odds of every higher rarity.
@@ -2030,7 +1889,7 @@ def drawGarretCage(app, camX, camY):
     drawRect(x+28, y-5, 13, 18, fill='gold', border='darkGoldenrod')
     drawCircle(x+34, y+4, 3, fill='black')
 
-    drawLabel('GARRET', x, y-75, size=17, bold=True, fill='white')
+    drawLabel('GARRET', x, y-75, size=17, bold=True, fill='black')
     drawLabel('HELP! I AM TRAPPED!', x, y+68,
               size=11, bold=True, fill='darkRed')
     drawLabel('PRESS E TO TALK', x, y+84,
@@ -2466,7 +2325,7 @@ def onStep(app):
 
 def onMousePress(app, x, y):
     if not app.started:
-        if 70 <= x <= 330 and 245 <= y <= 303:
+        if 170 <= x <= 430 and 245 <= y <= 303:
             app.started = True
             app.message = 'Welcome to Hatch and Run!'
         return
@@ -2545,7 +2404,8 @@ def onMousePress(app, x, y):
 
 
 def main():
-    runApp(width=400, height=400)
+    # Wider landscape viewport: world objects retain their original pixel sizes.
+    runApp(width=600, height=400)
 
 
 main()
