@@ -6,6 +6,9 @@ def onAppStart(app):
     app.worldWidth = 2000
     app.worldHeight = 2000
 
+    # Main title screen: the world does not run until START is pressed.
+    app.started = False
+
     app.playerX = 300
     app.playerY = 450
     app.moveX = 0
@@ -114,6 +117,42 @@ def onAppStart(app):
         ['CRYSTAL EGG', 'lightCyan', 'deepSkyBlue']
     ]
 
+    app.world3PetData = [
+        ['Snowflake Bunny', 'Common', 20, 'white'],
+        ['Gingerbread Pup', 'Common', 20, 'saddleBrown'],
+        ['Reindeer Calf', 'Uncommon', 35, 'peru'],
+        ['Candy Cane Fox', 'Uncommon', 35, 'crimson'],
+        ['Frost Penguin', 'Rare', 65, 'lightBlue'],
+        ['Jingle Bell Owl', 'Rare', 65, 'gold'],
+        ['Yule Phoenix', 'Epic', 120, 'red'],
+        ['Iceflake Dragon', 'Epic', 120, 'cyan'],
+        ['Winterfang Wolf', 'Legendary', 250, 'white'],
+        ['Aurora Reindeer', 'Legendary', 250, 'limeGreen'],
+        ['Santa Dragon', 'Mythical', 500, 'crimson'],
+        ['The Christmas Guardian', 'Mythical', 500, 'gold']
+    ]
+    app.world3EggTypes = [
+        ['SNOWFLAKE EGG', 'white', 'lightBlue'],
+        ['GINGERBREAD EGG', 'saddleBrown', 'gold'],
+        ['CANDY CANE EGG', 'crimson', 'white']
+    ]
+    app.allPetData = app.world1PetData + app.world2PetData + app.world3PetData
+    app.world3Unlocked = False
+    app.world3BossDefeated = False
+    app.world3BossHealth = 12
+
+    # Hats are permanent collectibles. Santa Hat is equipped by default.
+    app.hatMenuOpen = False
+    app.hats = [
+        ['Santa Hat', 0, True],
+        ['Elf Hat', 500, False],
+        ['Reindeer Antlers', 1500, False],
+        ['Snowman Hat', 3000, False],
+        ['Golden Crown', 10000, False],
+        ['Frost Crown', 25000, False]
+    ]
+    app.equippedHat = 'Santa Hat'
+
     for pet in app.allPetData:
         app.petCollection[pet[0]] = 0
 
@@ -128,7 +167,21 @@ def onAppStart(app):
     app.eliEgg = None
     app.eliEggTimer = 0
     app.eliFound = False
-    app.eliIncome = 50000
+    # ELI is the strongest secret pet in the entire game.
+    app.eliIncome = 1000000000
+
+    # World 3's hidden burger pet, Egan.
+    app.eganFound = False
+    app.eganSpawn = None
+    app.eganSpawnTimer = 0
+    app.eganIncome = 100000
+
+    # Garret is trapped in a cage in Christmas Wonderland.
+    app.garretX = 650
+    app.garretY = 1350
+    app.garretTalkedTo = False
+    app.petCollection['Egan'] = 0
+    app.petCollection['ELI'] = 0
 
     app.farmX = 250
     app.farmY = 600
@@ -215,6 +268,7 @@ def onAppStart(app):
 
     app.message = 'Explore the world and find eggs!'
     app.gameOver = False
+    app.reachedEggMilestone = False
     app.tick = 0
     app.stepsPerSecond = 30
 
@@ -258,7 +312,52 @@ def drawPlayer(app, x, y):
                fill='peachPuff', border='black')
 
     drawCircle(x-4, y-15, 2, fill='black')
-    drawCircle(x+4, y-15, 2, fill='black') 
+    drawCircle(x+4, y-15, 2, fill='black')
+
+    # Cosmetic hat is drawn above the character's head.
+    hat = app.equippedHat
+    if hat == 'Santa Hat':
+        drawPolygon(x-12, y-22, x+12, y-22,
+                    x+7, y-42, x-5, y-42,
+                    fill='crimson', border='darkRed')
+        drawCircle(x, y-42, 5, fill='white')
+        drawOval(x, y-22, 28, 7, fill='white',
+                 border='lightGray')
+    elif hat == 'Elf Hat':
+        drawPolygon(x-12, y-22, x+12, y-22,
+                    x+3, y-48, x-8, y-37,
+                    fill='forestGreen', border='darkGreen')
+        drawCircle(x+3, y-48, 4, fill='gold')
+    elif hat == 'Reindeer Antlers':
+        drawLine(x-7, y-24, x-13, y-39,
+                 fill='saddleBrown', lineWidth=4)
+        drawLine(x-13, y-39, x-19, y-44,
+                 fill='saddleBrown', lineWidth=3)
+        drawLine(x-13, y-39, x-10, y-48,
+                 fill='saddleBrown', lineWidth=3)
+        drawLine(x+7, y-24, x+13, y-39,
+                 fill='saddleBrown', lineWidth=4)
+        drawLine(x+13, y-39, x+19, y-44,
+                 fill='saddleBrown', lineWidth=3)
+        drawLine(x+13, y-39, x+10, y-48,
+                 fill='saddleBrown', lineWidth=3)
+        drawCircle(x, y-26, 5, fill='crimson')
+    elif hat == 'Snowman Hat':
+        drawRect(x-12, y-37, 24, 15, fill='black')
+        drawRect(x-16, y-23, 32, 5, fill='black')
+        drawRect(x-12, y-30, 24, 4, fill='crimson')
+    elif hat == 'Golden Crown':
+        drawPolygon(x-14, y-23, x-12, y-39,
+                    x-4, y-30, x, y-43,
+                    x+5, y-30, x+13, y-39,
+                    x+14, y-23, fill='gold',
+                    border='darkOrange')
+    elif hat == 'Frost Crown':
+        drawPolygon(x-14, y-23, x-12, y-39,
+                    x-4, y-30, x, y-45,
+                    x+5, y-30, x+13, y-39,
+                    x+14, y-23, fill='cyan',
+                    border='blue')
 
     drawLabel('PLAYER', x, y+28,
               size=10, bold=True)
@@ -306,7 +405,7 @@ def drawSecretEgg(app, camX, camY):
 
     drawLabel('SECRET GOD', x, y-58,
               size=14, bold=True, fill='purple')
-    drawLabel('ARLOâ€™S SON', x, y+43,
+    drawLabel("ARLO'S SON", x, y+43,
               size=13, bold=True, fill='gold')
     drawLabel('PRESS E', x, y+62,
               size=11, bold=True)
@@ -361,9 +460,10 @@ def drawWorldEggs(app, camX, camY):
 
         drawOvalBox(x-11, y+8, 22, 7, fill='gray',
                     opacity=35)
-        if app.currentWorld == 2:
+        if app.currentWorld in (2, 3):
             eggStyle = (int(egg[0] + egg[1]) // 70) % 3
-            eggInfo = app.world2EggTypes[eggStyle]
+            eggInfo = (app.world2EggTypes if app.currentWorld == 2
+                       else app.world3EggTypes)[eggStyle]
             drawOvalBox(x-9, y-12, 18, 24,
                         fill=eggInfo[1], border=eggInfo[2],
                         borderWidth=2)
@@ -410,8 +510,9 @@ def drawFarm(app, camX, camY):
         y = egg[1] - camY
 
         eggType = egg[3] if len(egg) > 3 else 0
-        if app.currentWorld == 2:
-            eggInfo = app.world2EggTypes[eggType]
+        if app.currentWorld in (2, 3):
+            eggInfo = (app.world2EggTypes if app.currentWorld == 2
+                       else app.world3EggTypes)[eggType]
             eggFill = eggInfo[1]
             eggBorder = eggInfo[2]
         else:
@@ -481,7 +582,7 @@ def drawNPCs(app, camX, camY):
 
 def drawBoss(app, camX, camY):
     if app.bossDefeated:
-        drawLabel('WORLD ' + str(app.currentWorld) + ' BOSS DEFEATED!',
+        drawLabel(('SANTA GUARDIAN DEFEATED!' if app.currentWorld == 3 else 'WORLD ' + str(app.currentWorld) + ' BOSS DEFEATED!'),
                   app.bossX-camX, app.bossY-camY,
                   size=12, bold=True, fill='gold')
         return
@@ -489,17 +590,29 @@ def drawBoss(app, camX, camY):
     x = app.bossX - camX
     y = app.bossY - camY
 
-    drawCircle(x, y, 32, fill='purple',
-               border='black', borderWidth=3)
-    drawCircle(x-11, y-7, 6, fill='red')
-    drawCircle(x+11, y-7, 6, fill='red')
-    drawOval(x-12, y+8, 24, 8, fill='black')
-
-    bossTitle = 'WORLD 1 BOSS' if app.currentWorld == 1 else 'WORLD 2 TITAN'
+    if app.currentWorld == 3:
+        drawCircle(x, y, 39, fill='white',
+                   border='lightBlue', borderWidth=4)
+        drawCircle(x-12, y-8, 6, fill='black')
+        drawCircle(x+12, y-8, 6, fill='black')
+        drawLine(x-10, y+8, x+10, y+8,
+                 fill='crimson', lineWidth=4)
+        drawPolygon(x-25, y-25, x-18, y-43,
+                    x-8, y-27, x, y-47,
+                    x+8, y-27, x+20, y-43,
+                    x+25, y-25, fill='crimson', border='gold')
+        bossTitle = 'SANTA GUARDIAN'
+    else:
+        drawCircle(x, y, 32, fill='purple',
+                   border='black', borderWidth=3)
+        drawCircle(x-11, y-7, 6, fill='red')
+        drawCircle(x+11, y-7, 6, fill='red')
+        drawOval(x-12, y+8, 24, 8, fill='black')
+        bossTitle = 'WORLD 1 BOSS' if app.currentWorld == 1 else 'WORLD 2 TITAN'
     drawLabel(bossTitle, x, y-48,
               size=14, bold=True, fill='red' if app.currentWorld == 1 else 'purple')
 
-    maxHealth = 5 if app.currentWorld == 1 else 8
+    maxHealth = 5 if app.currentWorld == 1 else (8 if app.currentWorld == 2 else 12)
     drawRect(x-30, y+40, 60, 9,
              fill='darkRed', border='black')
     drawRect(x-30, y+40,
@@ -540,6 +653,44 @@ def drawBiomes(app, camX, camY):
                   size=18, bold=True, fill='lightBlue')
         drawLabel('CRYSTAL WASTES', 1550-camX, 1500-camY,
                   size=18, bold=True, fill='cyan')
+        return
+    if app.currentWorld == 3:
+        drawRect(-camX, -camY, 2000, 2000, fill='aliceBlue')
+        drawRect(-camX, 0-camY, 2000, 2000, fill='snow')
+        drawRect(-camX, 760-camY, 2000, 95, fill='lightBlue')
+        drawRect(-camX, 790-camY, 2000, 30, fill='white')
+        drawLabel('CHRISTMAS WONDERLAND', 1000-camX, 90-camY,
+                  size=27, bold=True, fill='crimson')
+        drawLabel('NORTH POLE VILLAGE', 450-camX, 300-camY,
+                  size=19, bold=True, fill='darkGreen')
+        drawLabel('FROSTY FOREST', 450-camX, 1500-camY,
+                  size=19, bold=True, fill='blue')
+        drawLabel('CANDY CANE CANYON', 1550-camX, 1500-camY,
+                  size=19, bold=True, fill='crimson')
+        # Snowy pines and festive lights.
+        for tx in range(130, 1900, 250):
+            for ty in range(170, 1900, 300):
+                if abs(ty-800) < 100 or (abs(tx-1000) < 240 and abs(ty-1000) < 180):
+                    continue
+                x, y = tx-camX, ty-camY
+                drawRect(x-5, y-3, 10, 38, fill='saddleBrown')
+                drawPolygon(x, y-55, x-31, y-8, x+31, y-8,
+                            fill='forestGreen', border='darkGreen')
+                drawPolygon(x, y-38, x-25, y+7, x+25, y+7,
+                            fill='green', border='darkGreen')
+                drawCircle(x-13, y-16, 4, fill='red')
+                drawCircle(x+12, y-23, 4, fill='gold')
+                drawCircle(x, y-39, 4, fill='cyan')
+                drawCircle(x-19, y-1, 3, fill='white')
+        # Little decorated gift boxes around the village.
+        for gx, gy in [(350, 350), (550, 400), (1450, 350),
+                       (1650, 500), (350, 1550), (1650, 1650)]:
+            x, y = gx-camX, gy-camY
+            drawRect(x-13, y-10, 26, 20, fill='crimson',
+                     border='darkRed', borderWidth=2)
+            drawRect(x-3, y-10, 6, 20, fill='gold')
+            drawRect(x-13, y-3, 26, 5, fill='gold')
+            drawCircle(x, y-12, 5, fill='gold')
         return
     drawRect(1200-camX, 0-camY,
              800, 800, fill='wheat')
@@ -590,7 +741,7 @@ def drawBiomes(app, camX, camY):
 # WORLD
 
 def drawWorld(app, camX, camY):
-    groundColor = 'lightGreen' if app.currentWorld == 1 else 'midnightBlue'
+    groundColor = ('lightGreen' if app.currentWorld == 1 else ('midnightBlue' if app.currentWorld == 2 else 'snow'))
     drawRect(0, 0, 400, 400, fill=groundColor)
 
     drawBiomes(app, camX, camY)
@@ -607,8 +758,8 @@ def drawWorld(app, camX, camY):
              250-camX, 600-camY,
              fill='tan', lineWidth=35)
 
-    lakeColor = 'lightBlue' if app.currentWorld == 1 else 'darkViolet'
-    lakeBorder = 'blue' if app.currentWorld == 1 else 'cyan'
+    lakeColor = ('lightBlue' if app.currentWorld == 1 else ('darkViolet' if app.currentWorld == 2 else 'aliceBlue'))
+    lakeBorder = ('blue' if app.currentWorld == 1 else ('cyan' if app.currentWorld == 2 else 'white'))
     drawOval(1000-camX, 1000-camY,
              420, 300, fill=lakeColor,
              border=lakeBorder, borderWidth=6)
@@ -637,7 +788,22 @@ def drawWorld(app, camX, camY):
             x = tx-camX
             y = ty-camY
 
-            if app.currentWorld == 2:
+            if app.currentWorld == 3:
+                drawOvalBox(x-25, y+18, 50, 12,
+                            fill='gray', opacity=30)
+                drawRect(x-5, y-1, 10, 29,
+                         fill='saddleBrown', border='darkRed')
+                drawPolygon(x, y-53, x-27, y-8, x+27, y-8,
+                            fill='forestGreen', border='darkGreen',
+                            borderWidth=2)
+                drawPolygon(x, y-34, x-22, y+7, x+22, y+7,
+                            fill='green', border='darkGreen')
+                drawCircle(x-12, y-18, 4, fill='crimson')
+                drawCircle(x+12, y-24, 4, fill='gold')
+                drawCircle(x, y-39, 4, fill='cyan')
+                drawPolygon(x-5, y-51, x+5, y-51,
+                            x, y-61, fill='gold')
+            elif app.currentWorld == 2:
                 # Starfall trees: crystal trunks and glowing cosmic crowns.
                 drawOvalBox(x-25, y+18, 50, 12,
                             fill='black', opacity=35)
@@ -691,17 +857,34 @@ def drawWorld(app, camX, camY):
     drawFarm(app, camX, camY)
     drawWorldEggs(app, camX, camY)
     drawSecretEgg(app, camX, camY)
-    drawEliEgg(app, camX, camY)
+    drawEganBurger(app, camX, camY)
+    drawGarretCage(app, camX, camY)
     drawChests(app, camX, camY)
     drawNPCs(app, camX, camY)
     drawBoss(app, camX, camY)
 
-    drawLabel('LAKE' if app.currentWorld == 1 else 'VOID POOL',
+    drawLabel('LAKE' if app.currentWorld == 1 else ('VOID POOL' if app.currentWorld == 2 else 'FROZEN LAKE'),
               1000-camX, 1000-camY,
               size=18, bold=True,
               fill='darkBlue' if app.currentWorld == 1 else 'white')
 
-    if app.currentWorld == 2:
+    if app.currentWorld == 3:
+        bx, by = app.baseX-camX, app.baseY-camY
+        drawRect(bx-62, by-35, 124, 80, fill='crimson',
+                 border='darkRed', borderWidth=4)
+        drawPolygon(bx-70, by-35, bx, by-82, bx+70, by-35,
+                    fill='forestGreen', border='gold', borderWidth=3)
+        drawRect(bx-13, by+5, 26, 40, fill='saddleBrown',
+                 border='gold')
+        drawRect(bx-48, by-20, 22, 22, fill='lightBlue',
+                 border='white', borderWidth=2)
+        drawRect(bx+26, by-20, 22, 22, fill='lightBlue',
+                 border='white', borderWidth=2)
+        drawLabel("SANTA'S WORKSHOP", bx, by-91,
+                  size=14, bold=True, fill='crimson')
+        drawLabel('EGGS: ' + str(app.eggs), bx, by+24,
+                  size=11, bold=True, fill='white')
+    elif app.currentWorld == 2:
         # World 2 home base: a glowing Starfall crystal fortress.
         bx = app.baseX-camX
         by = app.baseY-camY
@@ -774,27 +957,30 @@ def drawWorld(app, camX, camY):
               app.enemyBaseY-camY+12,
               size=12, bold=True)
 
-    # A portal beside the home base connects the unlocked worlds.
+    # A single portal cycles through unlocked worlds.
     portalX = 370
     portalY = 450
     if app.currentWorld == 1 and app.world2Unlocked:
+        portalColor, portalBorder, portalText = 'purple', 'cyan', 'WORLD 2'
+    elif app.currentWorld == 2 and app.world3Unlocked:
+        portalColor, portalBorder, portalText = 'crimson', 'gold', 'WORLD 3'
+    elif app.currentWorld == 2:
+        portalColor, portalBorder, portalText = 'purple', 'cyan', 'WORLD 1'
+    elif app.currentWorld == 3:
+        portalColor, portalBorder, portalText = 'lightBlue', 'white', 'WORLD 1'
+    else:
+        portalColor, portalBorder, portalText = None, None, ''
+
+    if portalColor is not None:
         drawOval(portalX-camX, portalY-camY, 58, 76,
-                 fill='purple', border='cyan', borderWidth=5)
+                 fill=portalColor, border=portalBorder, borderWidth=5)
         drawOval(portalX-camX, portalY-camY, 34, 54,
                  fill='darkBlue', border='white', borderWidth=2)
-        drawLabel('WORLD 2', portalX-camX, portalY-camY-53,
+        drawLabel(portalText, portalX-camX, portalY-camY-53,
                   size=10, bold=True, fill='white')
         drawLabel('PRESS E', portalX-camX, portalY-camY+53,
                   size=9, bold=True, fill='white')
-    elif app.currentWorld == 2:
-        drawOval(portalX-camX, portalY-camY, 58, 76,
-                 fill='gold', border='orange', borderWidth=5)
-        drawOval(portalX-camX, portalY-camY, 34, 54,
-                 fill='saddleBrown', border='white', borderWidth=2)
-        drawLabel('WORLD 1', portalX-camX, portalY-camY-53,
-                  size=10, bold=True, fill='white')
-        drawLabel('PRESS E', portalX-camX, portalY-camY+53,
-                  size=9, bold=True, fill='white')
+
 
     drawRect(-camX, -camY,
              app.worldWidth, app.worldHeight,
@@ -1149,6 +1335,24 @@ def drawPets(app, playerX, playerY):
                     x+5, y-25, x+10, y-13,
                     fill='gold', border='orange')
 
+    if app.eganFound:
+        # Egan follows the player as a tiny burger companion.
+        x = playerX + 5
+        y = playerY + 78
+        drawOvalBox(x-19, y+8, 38, 10, fill='saddleBrown',
+                    border='black', borderWidth=1)
+        drawRect(x-18, y-2, 36, 12, fill='limeGreen',
+                 border='darkGreen', borderWidth=1)
+        drawRect(x-17, y-7, 34, 8, fill='gold',
+                 border='darkOrange', borderWidth=1)
+        drawOvalBox(x-19, y-15, 38, 15, fill='peru',
+                    border='saddleBrown', borderWidth=1)
+        for dx, dy in [(-9, -12), (0, -14), (9, -11)]:
+            drawOvalBox(x+dx-2, y+dy-1, 4, 2, fill='ivory')
+        drawCircle(x-6, y-4, 2, fill='black')
+        drawCircle(x+6, y-4, 2, fill='black')
+        drawLabel('EGAN', x, y+25, size=9, bold=True, fill='gold')
+
     for i in range(min(len(app.petInventory), 4)):
         pet = app.petInventory[i]
         x = playerX + 35 + i*35
@@ -1206,7 +1410,7 @@ def drawInventory(app):
 
             drawRect(x-85, y-11, 170, 24,
                      fill='lightGray',
-                     border=rarityColors[pet[1]])
+                     border=rarityColors.get(pet[1], 'black'))
 
             drawCircle(x-73, y, 7, fill=pet[3],
                        border='black')
@@ -1280,7 +1484,7 @@ def drawPetIndex(app):
                   bold=(count > 0))
 
     if app.arloFound:
-        drawLabel('ARLOâ€™S SON - SECRET GOD',
+        drawLabel("ARLO'S SON - SECRET GOD",
                   200, 337, size=10,
                   bold=True, fill='purple')
     else:
@@ -1312,7 +1516,7 @@ def drawHUD(app):
     drawLabel('STEAL AN EGG', 200, 11,
               size=16, bold=True, fill='white')
 
-    drawLabel(('STAR EGGS: ' if app.currentWorld == 2 else 'EGGS: ') + str(app.eggs),
+    drawLabel(('STAR EGGS: ' if app.currentWorld == 2 else ('SNOW EGGS: ' if app.currentWorld == 3 else 'EGGS: ')) + str(app.eggs),
               90, 29, size=10, bold=True, fill='white')
 
     drawLabel('COINS: ' + str(app.coins),
@@ -1373,7 +1577,7 @@ def drawHUD(app):
         drawLabel('WASD MOVE | E INTERACT | G BOSS',
                   200, 381, size=8, bold=True)
 
-        drawLabel('B SHOP | I INDEX | F INVENTORY',
+        drawLabel('B SHOP | I INDEX | F PETS | C HATS',
                   200, 390, size=8, bold=True)
 
 
@@ -1429,17 +1633,76 @@ def drawShop(app):
               200, 380, size=10)
 
 
+# HAT COLLECTION MENU
+
+def drawHatMenu(app):
+    drawRect(15, 20, 370, 370, fill='lightBlue',
+             border='darkBlue', borderWidth=4)
+    drawRect(19, 24, 362, 42, fill='darkBlue')
+    drawLabel('HAT COLLECTION', 200, 45,
+              size=22, bold=True, fill='white')
+    drawLabel('Coins: ' + str(app.coins) +
+              ' | Equipped: ' + app.equippedHat,
+              200, 77, size=11, bold=True)
+    for i in range(len(app.hats)):
+        hat = app.hats[i]
+        y = 96 + i*42
+        owned = hat[2]
+        drawRect(32, y, 336, 36,
+                 fill='white' if owned else 'lightGray',
+                 border='gold' if hat[0] == app.equippedHat else 'gray',
+                 borderWidth=2)
+        drawLabel(hat[0], 125, y+18, size=12, bold=True)
+        if hat[0] == app.equippedHat:
+            status = 'EQUIPPED'
+        elif owned:
+            status = 'EQUIP'
+        else:
+            status = 'BUY ' + str(hat[1])
+        drawLabel(status, 290, y+18, size=11, bold=True,
+                  fill='darkGreen' if owned else 'darkRed')
+    drawLabel('Click a hat to buy or equip it. Press C to close.',
+              200, 365, size=9, bold=True)
+
+
 # DRAW EVERYTHING
 
 def redrawAll(app):
+    if not app.started:
+        drawRect(0, 0, 400, 400, fill='midnightBlue')
+        drawRect(12, 12, 376, 376, fill='darkGreen',
+                 border='gold', borderWidth=4)
+        drawLabel('HATCH AND RUN', 200, 92, size=29,
+                  bold=True, fill='white')
+        drawLabel('OPEN WORLD EDITION ULTRA DELUXE', 200, 128,
+                  size=15, bold=True, fill='gold')
+        drawLabel('Explore three worlds â€¢ Hatch pets â€¢ Find secrets',
+                  200, 178, size=11, fill='white')
+        drawLabel('Your adventure has no final victory screen!',
+                  200, 204, size=10, fill='lightGreen')
+
+        # Play button
+        drawRect(70, 245, 260, 58, fill='gold',
+                 border='white', borderWidth=3)
+        drawLabel('PRESS RETURN TO PLAY', 200, 274, size=18,
+                  bold=True, fill='midnightBlue')
+
+        drawLabel('Play Hatch and Run Open World Edition Ultra Deluxe',
+                  200, 333, size=11, bold=True, fill='white')
+        drawLabel('WASD / Arrows to move', 200, 358,
+                  size=10, fill='lightGray')
+        return
+
     camX = max(0, min(app.worldWidth-400,
                       app.playerX-200))
     camY = max(0, min(app.worldHeight-400,
                       app.playerY-200))
 
     drawWorld(app, camX, camY)
-    drawLabel('WORLD ' + str(app.currentWorld), 200, 12,
-              size=13, bold=True, fill='white' if app.currentWorld == 2 else 'darkGreen')
+    worldName = ['WORLD 1', 'WORLD 2', 'CHRISTMAS WORLD'][app.currentWorld-1]
+    drawLabel(worldName, 200, 12, size=13, bold=True,
+              fill='white' if app.currentWorld == 2 else
+              ('crimson' if app.currentWorld == 3 else 'darkGreen'))
 
     screenX = app.playerX-camX
     screenY = app.playerY-camY
@@ -1458,6 +1721,9 @@ def redrawAll(app):
 
     if app.inventoryOpen:
         drawInventory(app)
+
+    if app.hatMenuOpen:
+        drawHatMenu(app)
 
     if app.gameOver:
         drawRect(30, 140, 340, 110,
@@ -1551,8 +1817,9 @@ def hatchEgg(app, eggType=0):
     app.lastRarity = rarity
     app.lastVariant = variant
     eggName = ''
-    if app.currentWorld == 2:
-        eggName = app.world2EggTypes[eggType][0] + ': '
+    if app.currentWorld in (2, 3):
+        eggList = app.world2EggTypes if app.currentWorld == 2 else app.world3EggTypes
+        eggName = eggList[eggType][0] + ': '
     app.message = eggName + petName + '! ' + rarity + '! +' + str(petIncome) + ' coins/s!'
 
 
@@ -1582,11 +1849,12 @@ def useFarm(app):
                 occupied = True
 
         if not occupied:
-            eggType = random.randint(0, 2) if app.currentWorld == 2 else 0
+            eggType = random.randint(0, 2) if app.currentWorld in (2, 3) else 0
             app.farmEggs.append([sx, sy, 0, eggType])
             app.eggs -= 1
-            if app.currentWorld == 2:
-                app.message = app.world2EggTypes[eggType][0] + ' placed! Wait 10 seconds!'
+            if app.currentWorld in (2, 3):
+                eggList = app.world2EggTypes if app.currentWorld == 2 else app.world3EggTypes
+                app.message = eggList[eggType][0] + ' placed! Wait 10 seconds!'
             else:
                 app.message = 'Egg placed! Wait 10 seconds!'
             return
@@ -1683,33 +1951,143 @@ def collectSecretEgg(app):
         app.petCount += 1
         app.petBonus += app.arloIncome
 
-        app.lastPet = 'Arloâ€™s Son'
+        app.lastPet = "Arlo's Son"
         app.lastRarity = 'SECRET GOD'
         app.lastVariant = 'APPLE'
 
-        app.message = 'YOU FOUND ARLOâ€™S SON! +10000 COINS/SEC!'
+        app.message = "YOU FOUND ARLO'S SON! +10000 COINS/SEC!"
         return True
 
     return False
 
 
-def collectEliEgg(app):
-    if app.currentWorld != 2 or app.eliEgg is None:
+def spawnEganBurger(app):
+    if app.currentWorld != 3 or app.eganFound or app.eganSpawn is not None:
+        return
+    # Hidden in one of the snowy corners of Christmas Wonderland.
+    app.eganSpawn = random.choice([
+        (180, 180), (1820, 180), (180, 1820),
+        (1820, 1820), (1000, 300), (1000, 1700)
+    ])
+    app.message = 'A SECRET BURGER HAS APPEARED IN CHRISTMAS WONDERLAND!'
+
+
+def drawEganBurger(app, camX, camY):
+    if app.currentWorld != 3 or app.eganSpawn is None:
+        return
+    x = app.eganSpawn[0] - camX
+    y = app.eganSpawn[1] - camY
+    drawCircle(x, y, 43, fill='gold', opacity=25)
+    # Top bun, lettuce, cheese, patty, and bottom bun.
+    drawOvalBox(x-25, y-21, 50, 25, fill='peru',
+                border='saddleBrown', borderWidth=3)
+    for dx, dy in [(-13, -14), (0, -17), (13, -13), (5, -8)]:
+        drawOvalBox(x+dx-2, y+dy-1, 4, 2, fill='ivory')
+    drawRect(x-27, y+2, 54, 7, fill='limeGreen', border='darkGreen')
+    drawRect(x-24, y+8, 48, 7, fill='gold', border='darkOrange')
+    drawRect(x-23, y+14, 46, 9, fill='saddleBrown', border='black')
+    drawOvalBox(x-25, y+20, 50, 12, fill='peru', border='saddleBrown')
+    drawCircle(x-8, y-4, 3, fill='white')
+    drawCircle(x+8, y-4, 3, fill='white')
+    drawCircle(x-8, y-4, 1, fill='black')
+    drawCircle(x+8, y-4, 1, fill='black')
+    drawLabel('SECRET PET', x, y-55, size=13, bold=True, fill='gold')
+    drawLabel('EGAN', x, y+40, size=17, bold=True, fill='saddleBrown')
+    drawLabel('PRESS E', x, y+60, size=11, bold=True, fill='white')
+
+
+def drawGarretCage(app, camX, camY):
+    if app.currentWorld != 3:
+        return
+
+    x = app.garretX - camX
+    y = app.garretY - camY
+
+    # Snowy platform beneath the cage.
+    drawOval(x, y+42, 145, 28, fill='lightBlue', opacity=55)
+    drawRect(x-58, y-48, 116, 94, fill='sienna',
+             border='saddleBrown', borderWidth=4)
+
+    # Garret, visible behind the bars.
+    drawCircle(x, y-20, 15, fill='peachPuff', border='sienna')
+    drawCircle(x-5, y-23, 2, fill='black')
+    drawCircle(x+5, y-23, 2, fill='black')
+    drawLine(x-4, y-13, x+4, y-13, fill='darkRed', lineWidth=2)
+    drawRect(x-13, y-5, 26, 34, fill='royalBlue', border='navy')
+    drawLine(x-13, y+3, x-23, y+19, fill='peachPuff', lineWidth=5)
+    drawLine(x+13, y+3, x+23, y+19, fill='peachPuff', lineWidth=5)
+
+    # Heavy metal bars and a locked front gate.
+    for dx in [-48, -24, 0, 24, 48]:
+        drawLine(x+dx, y-48, x+dx, y+46,
+                 fill='silver', lineWidth=5)
+        drawLine(x+dx-2, y-48, x+dx-2, y+46,
+                 fill='gray', lineWidth=1)
+    drawLine(x-58, y-48, x+58, y-48,
+             fill='gray', lineWidth=7)
+    drawLine(x-58, y+46, x+58, y+46,
+             fill='gray', lineWidth=7)
+    drawRect(x+28, y-5, 13, 18, fill='gold', border='darkGoldenrod')
+    drawCircle(x+34, y+4, 3, fill='black')
+
+    drawLabel('GARRET', x, y-75, size=17, bold=True, fill='white')
+    drawLabel('HELP! I AM TRAPPED!', x, y+68,
+              size=11, bold=True, fill='darkRed')
+    drawLabel('PRESS E TO TALK', x, y+84,
+              size=10, bold=True, fill='white')
+
+
+def interactGarret(app):
+    if app.currentWorld != 3:
         return False
-
     if distance(app.playerX, app.playerY,
-                app.eliEgg[0], app.eliEgg[1]) < 60:
-        app.eliEgg = None
-        app.eliFound = True
-        app.petCount += 1
-        app.petBonus += app.eliIncome
-        app.lastPet = 'ELI'
-        app.lastRarity = 'SECRET GOD'
-        app.lastVariant = 'STARFORM'
-        app.message = 'YOU FOUND ELI! +50000 COINS/SEC!'
-        return True
+                app.garretX, app.garretY) > 105:
+        return False
+    app.garretTalkedTo = True
+    app.message = 'GARRET: Thank goodness! I have been stuck in this cage!'
+    return True
 
-    return False
+
+def collectEganBurger(app):
+    if app.currentWorld != 3 or app.eganSpawn is None:
+        return False
+    if distance(app.playerX, app.playerY,
+                app.eganSpawn[0], app.eganSpawn[1]) >= 65:
+        return False
+    app.eganSpawn = None
+    app.eganFound = True
+    app.petCount += 1
+    app.petBonus += app.eganIncome
+    app.petCollection['Egan'] += 1
+    app.petInventory.append([
+        'Egan', 'SECRET', app.eganIncome, 'peru', 'Burger'
+    ])
+    app.lastPet = 'Egan'
+    app.lastRarity = 'SECRET PET'
+    app.lastVariant = 'BURGER'
+    app.message = 'YOU FOUND EGAN THE BURGER! +100,000 COINS/SEC!'
+    return True
+
+
+def unlockEliSecret(app):
+    # ELI is deliberately not spawned in the world. The only way to
+    # discover this pet is pressing the backslash key (\\).
+    if app.eliFound:
+        app.message = 'ELI HAS ALREADY JOINED YOU!'
+        return
+
+    app.eliFound = True
+    app.eliEgg = None
+    app.petCount += 1
+    app.petBonus += app.eliIncome
+    app.petCollection['ELI'] = 1
+    app.petInventory.append([
+        'ELI', 'SECRET GOD', app.eliIncome, 'cyan', 'ELI'
+    ])
+    app.lastPet = 'ELI'
+    app.lastRarity = 'SECRET GOD'
+    app.lastVariant = 'ULTIMATE'
+    app.message = 'ULTIMATE SECRET UNLOCKED: ELI! +1,000,000,000 COINS/SEC!'
 
 
 # BOSS FIGHT
@@ -1759,11 +2137,17 @@ def challengeBoss(app):
             app.coins += 5000
             app.eggs += 50
             app.message = 'WORLD 1 CLEARED! WORLD 2 PORTAL UNLOCKED! +5000 COINS!'
-        else:
+        elif app.currentWorld == 2:
             app.world2BossDefeated = True
+            app.world3Unlocked = True
             app.coins += 15000
             app.eggs += 100
-            app.message = 'WORLD 2 TITAN DEFEATED! +15000 COINS AND 100 EGGS!'
+            app.message = 'WORLD 2 TITAN DEFEATED! WORLD 3 CHRISTMAS PORTAL UNLOCKED!'
+        else:
+            app.world3BossDefeated = True
+            app.coins += 50000
+            app.eggs += 250
+            app.message = 'SANTA GUARDIAN DEFEATED! +50000 COINS AND 250 EGGS!'
 
 
 # WORLD TRAVEL
@@ -1776,31 +2160,37 @@ def travelWorld(app):
         if not app.world2Unlocked:
             app.message = 'Defeat the World 1 Boss to unlock World 2!'
             return True
-        app.currentWorld = 2
-        app.petData = app.world2PetData
-        app.bossDefeated = app.world2BossDefeated
-        app.bossHealth = 8
-        app.bossX = 1500
-        app.bossY = 1000
-        app.bossCooldown = 0
-        app.worldEggs = [[random.randint(50, 1950), random.randint(50, 1950)]
-                         for i in range(app.maxWorldEggs)]
-        app.playerX = 300
-        app.playerY = 450
-        app.message = 'WELCOME TO WORLD 2: STARFALL REALM!'
+        nextWorld = 2
+    elif app.currentWorld == 2:
+        nextWorld = 3 if app.world3Unlocked else 1
     else:
-        app.currentWorld = 1
+        nextWorld = 1
+
+    app.currentWorld = nextWorld
+    if nextWorld == 1:
         app.petData = app.world1PetData
         app.bossDefeated = True
         app.bossHealth = 0
-        app.bossX = 1000
-        app.bossY = 1000
-        app.bossCooldown = 0
-        app.worldEggs = [[random.randint(50, 1950), random.randint(50, 1950)]
-                         for i in range(app.maxWorldEggs)]
-        app.playerX = 300
-        app.playerY = 450
-        app.message = 'Returned to World 1!'
+        app.bossX, app.bossY = 1000, 1000
+        app.message = 'WELCOME BACK TO WORLD 1!'
+    elif nextWorld == 2:
+        app.petData = app.world2PetData
+        app.bossDefeated = app.world2BossDefeated
+        app.bossHealth = 8 if not app.world2BossDefeated else 0
+        app.bossX, app.bossY = 1500, 1000
+        app.message = 'WELCOME TO WORLD 2: STARFALL REALM!'
+    else:
+        app.petData = app.world3PetData
+        app.bossDefeated = app.world3BossDefeated
+        app.bossHealth = 12 if not app.world3BossDefeated else 0
+        app.bossX, app.bossY = 1500, 1000
+        app.equippedHat = 'Santa Hat'
+        app.message = 'WELCOME TO CHRISTMAS WONDERLAND! SANTA HAT EQUIPPED!'
+
+    app.bossCooldown = 0
+    app.worldEggs = [[random.randint(50, 1950), random.randint(50, 1950)]
+                     for i in range(app.maxWorldEggs)]
+    app.playerX, app.playerY = 300, 450
     app.moveX = 0
     app.moveY = 0
     return True
@@ -1810,6 +2200,12 @@ def travelWorld(app):
 
 
 def onKeyPress(app, key):
+    if not app.started:
+        if key in ('enter', 'return', 'space'):
+            app.started = True
+            app.message = 'Welcome to Hatch and Run!'
+        return
+
     if app.gameOver:
         return
 
@@ -1825,7 +2221,12 @@ def onKeyPress(app, key):
 
     if key == 'p':
         app.coins += 1000000000000
-        app.message = 'CHEAT: +1,000,000 COINS!'
+        app.message = 'CHEAT: + 1,000,000,000,000 COINS!'
+        return
+
+    # SECRET ELI UNLOCK: press the backslash key (\\).
+    if key == '\\':
+        unlockEliSecret(app)
         return
 
     if key == 't':
@@ -1834,6 +2235,16 @@ def onKeyPress(app, key):
 
     if key == 'h':
         app.showControls = not app.showControls
+        return
+
+    # C OPENS THE HAT COLLECTION AND EQUIP MENU.
+    if key == 'c':
+        app.hatMenuOpen = not app.hatMenuOpen
+        app.shopOpen = False
+        app.indexOpen = False
+        app.inventoryOpen = False
+        app.moveX = 0
+        app.moveY = 0
         return
 
     # F OPENS AND CLOSES PET INVENTORY
@@ -1875,15 +2286,20 @@ def onKeyPress(app, key):
         app.moveY = 0
         return
 
-    if app.shopOpen or app.indexOpen:
+    if app.shopOpen or app.indexOpen or app.hatMenuOpen:
         return
 
     if key == '0':
         if app.currentWorld == 1:
             app.world2Unlocked = True
             app.message = 'WORLD 2 PORTAL ACTIVATED! Go to the portal and press E!'
+        elif app.currentWorld == 2:
+            app.world3Unlocked = True
+            app.message = 'CHRISTMAS WORLD PORTAL ACTIVATED! Go to the portal and press E!'
         else:
-            app.message = 'The World 2 portal is already active. Return to World 1 to use it!'
+            app.world2Unlocked = True
+            app.world3Unlocked = True
+            app.message = 'ALL WORLD PORTALS ACTIVATED!'
         return
 
     if key == '1':
@@ -1920,7 +2336,10 @@ def onKeyPress(app, key):
         if collectSecretEgg(app):
             return
 
-        if collectEliEgg(app):
+        if interactGarret(app):
+            return
+
+        if collectEganBurger(app):
             return
 
         if interactNPC(app):
@@ -1944,7 +2363,7 @@ def onKeyPress(app, key):
                     app.coins += 2
                     app.questEggs += 1
 
-                    app.message = ('Found Starfall Eggs! +' if app.currentWorld == 2 else 'Found eggs! +') + str(app.clickPower) + '!'
+                    app.message = ('Found Starfall Eggs! +' if app.currentWorld == 2 else ('Found Christmas Eggs! +' if app.currentWorld == 3 else 'Found eggs! +')) + str(app.clickPower) + '!'
                     collected = True
                     break
 
@@ -1957,6 +2376,8 @@ def onKeyPress(app, key):
 
 
 def onKeyRelease(app, key):
+    if not app.started:
+        return
     if key in ('left', 'a') and app.moveX < 0:
         app.moveX = 0
     elif key in ('right', 'd') and app.moveX > 0:
@@ -1971,11 +2392,13 @@ def onKeyRelease(app, key):
 # GAME LOOP
 
 def onStep(app):
+    if not app.started:
+        return
     if app.gameOver:
         return
 
     if (not app.shopOpen and not app.indexOpen
-            and not app.inventoryOpen):
+            and not app.inventoryOpen and not app.hatMenuOpen):
         dx = app.moveX
         dy = app.moveY
 
@@ -2023,24 +2446,49 @@ def onStep(app):
             app.secretEggTimer = 0
             spawnSecretEgg(app)
 
-    if app.currentWorld == 2 and not app.eliFound and app.eliEgg is None:
-        app.eliEggTimer += 1
-
-        if app.eliEggTimer >= 450:
-            app.eliEggTimer = 0
-            spawnEliEgg(app)
+    if app.currentWorld == 3 and not app.eganFound and app.eganSpawn is None:
+        app.eganSpawnTimer += 1
+        if app.eganSpawnTimer >= 600:
+            app.eganSpawnTimer = 0
+            spawnEganBurger(app)
 
     if app.bossCooldown > 0:
         app.bossCooldown -= 1
 
-    if app.eggs >= 1000:
-        app.gameOver = True
-        app.message = 'EGG MILLIONAIRE!'
+    # There is no victory condition: the game is designed to continue
+    # indefinitely, even after collecting 1,000 or more eggs.
+    if app.eggs >= 1000 and not app.reachedEggMilestone:
+        app.reachedEggMilestone = True
+        app.message = '1,000 EGGS COLLECTED! Keep exploring!'
 
 
 # SHOP PURCHASES
 
 def onMousePress(app, x, y):
+    if not app.started:
+        if 70 <= x <= 330 and 245 <= y <= 303:
+            app.started = True
+            app.message = 'Welcome to Hatch and Run!'
+        return
+
+    if app.hatMenuOpen:
+        for i in range(len(app.hats)):
+            yTop = 96 + i*42
+            if 32 <= x <= 368 and yTop <= y <= yTop+36:
+                hat = app.hats[i]
+                if hat[2]:
+                    app.equippedHat = hat[0]
+                    app.message = hat[0] + ' equipped!'
+                elif app.coins >= hat[1]:
+                    app.coins -= hat[1]
+                    hat[2] = True
+                    app.equippedHat = hat[0]
+                    app.message = 'You bought and equipped ' + hat[0] + '!'
+                else:
+                    app.message = 'Not enough coins for that hat!'
+                return
+        return
+
     if not app.shopOpen:
         return
 
